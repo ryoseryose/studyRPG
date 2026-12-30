@@ -1,949 +1,1611 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>小学生マスター！学力アップ大作戦</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: M PLUS Rounded 1c -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tone.js (効果音用) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <style>
-    :root {
-      --bg: #f3f7ff;
-      --card: #ffffff;
-      --ink: #1e293b;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --accent: #f59e0b;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --border: #dbeafe;
-      --shadow: 0 10px 25px rgba(37, 99, 235, 0.1);
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #FFF8EB;
+      color: #3B2E2A;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-      min-height: 100dvh;
-    }
-    .app {
-      max-width: 460px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      padding: calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-    .header-title {
-      font-size: 19px;
-      font-weight: 800;
-      text-align: center;
-      color: var(--primary-dark);
-      margin: 0;
-    }
-    .sub-text {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .status-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .stat-box {
-      background: #eff6ff;
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .stat-value { font-size: 18px; font-weight: 800; color: var(--ink); margin-top: 2px; }
-    .chara-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .chara-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0;
-    }
-    .chara-choice {
-      border: 2px solid var(--border);
-      background: #f8fafc;
-      border-radius: 16px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
+
+    ruby rt {
+      font-size: 0.55em;
       font-weight: 700;
+      color: #786860;
     }
-    .chara-choice.selected {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 13px 14px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.2s ease;
-    }
-    .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-soft { background: #e2e8f0; color: var(--ink); }
-    .action-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .action-btn {
-      background: #f8fafc;
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      text-align: left;
+
+    .btn-pop {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
       cursor: pointer;
     }
-    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .action-name { font-size: 15px; font-weight: 800; color: var(--ink); }
-    .action-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-    .log-box {
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 12px;
-      font-size: 14px;
-      line-height: 1.6;
-      min-height: 68px;
-      white-space: pre-line;
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 0px 0 rgba(0,0,0,0.2) !important;
     }
-    .nav-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      position: sticky;
-      bottom: 0;
-      background: rgba(243, 247, 255, 0.95);
-      backdrop-filter: blur(8px);
-      padding: 8px 0 4px;
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
-    .nav-btn {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      border-radius: 14px;
-      padding: 10px 6px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      color: var(--ink);
+    .animate-float {
+      animation: float 2.8s ease-in-out infinite;
     }
-    .nav-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
     }
-    .modal-backdrop {
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(90deg) scale(1.15); }
+      50% { transform: rotate(180deg) scale(0.95); }
+      75% { transform: rotate(270deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-dice {
+      animation: diceRoll 0.25s linear infinite;
+    }
+
+    @keyframes diceThrow {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      30% { transform: translateY(-22px) rotate(-18deg) scale(1.18); }
+      60% { transform: translateY(6px) rotate(14deg) scale(0.94); }
+      85% { transform: translateY(-8px) rotate(-8deg) scale(1.06); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    .animate-dice-throw {
+      animation: diceThrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popUpFade {
+      0% { opacity: 0; transform: translateY(10px) scale(0.7); }
+      30% { opacity: 1; transform: translateY(-15px) scale(1.15); }
+      80% { opacity: 1; transform: translateY(-25px) scale(1); }
+      100% { opacity: 0; transform: translateY(-35px) scale(0.9); }
+    }
+    .animate-popup {
+      animation: popUpFade 1.3s ease-out forwards;
+    }
+
+    @keyframes sakuraFall {
+      0% { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(40px); opacity: 0.7; }
+    }
+    .sakura-petal {
       position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      top: -5%;
+      pointer-events: none;
+      z-index: 60;
+      animation: sakuraFall linear infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    .monster-bar {
-      height: 12px;
-      background: #fee2e2;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0 12px;
-    }
-    .monster-fill {
-      height: 100%;
-      background: var(--danger);
-      transition: width 0.35s ease;
-    }
-    .dice-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      margin: 14px 0;
-    }
-    .dice-btn {
-      width: 96px;
-      height: 96px;
-      border-radius: 24px;
-      border: 3px solid var(--primary);
-      background: #eff6ff;
-      font-size: 42px;
-      font-weight: 900;
-      color: var(--primary-dark);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
-    }
-    .dice-btn.rolling {
-      animation: diceSpin 0.22s linear infinite;
-      background: #fef3c7;
-      border-color: var(--accent);
-      color: #b45309;
-    }
-    @keyframes diceSpin {
-      0% { transform: rotate(0deg) scale(1.06); }
-      50% { transform: rotate(180deg) scale(0.94); }
-      100% { transform: rotate(360deg) scale(1.06); }
-    }
-    .math-answer {
-      width: 100%;
-      font-size: 28px;
-      font-weight: 800;
-      text-align: center;
-      padding: 10px;
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      background: #f8fafc;
-      margin: 8px 0;
-    }
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .key-btn {
-      padding: 14px 0;
-      font-size: 20px;
-      font-weight: 800;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      background: #fff;
-      cursor: pointer;
-    }
-    textarea {
-      width: 100%;
-      min-height: 86px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      padding: 10px;
-      font-size: 13px;
-      resize: vertical;
-    }
-    .hidden { display: none !important; }
   </style>
 </head>
-<body>
-  <div class="app">
-    <!-- タイトル・主人公選択画面 -->
-    <section id="startScreen" class="card">
-      <h1 class="header-title">小学生マスター！学力アップ大作戦</h1>
-      <p class="sub-text" style="text-align:center; margin-top:6px;">
-        小学1年4月から6年3月まで学力を育て、定期テストを突破して中学へ進もう！
-      </p>
-      <div class="chara-grid">
-        <button type="button" id="pickEnako" class="chara-choice selected" onclick="selectGender('female')">
-          <div id="previewFemale"></div>
-          <div style="margin-top:6px;">女子：江奈子</div>
+<body class="flex justify-center items-center min-h-[100dvh] bg-amber-100/70">
+
+  <!-- スマホフレームコンテナ -->
+  <div id="app-container" class="relative w-full max-w-[430px] h-[100dvh] max-h-[900px] bg-[#FFFDF9] sm:rounded-[2.5rem] sm:border-[6px] sm:border-amber-300 shadow-2xl flex flex-col overflow-hidden">
+
+    <!-- ==================== 0. タイトル＆主人公選択画面 ==================== -->
+    <div id="screen-start" class="absolute inset-0 z-40 bg-gradient-to-b from-sky-200 via-amber-50 to-amber-100 flex flex-col justify-between p-6 overflow-y-auto">
+      <div class="text-center mt-4">
+        <span class="inline-block bg-amber-400 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-sm mb-2 tracking-wider">
+          小学1年生〜6年生 育成ゲーム
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black text-amber-600 drop-shadow-[0_3px_0_rgba(255,255,255,1)] tracking-tight leading-tight">
+          <ruby>小学生<rt>しょうがくせい</rt></ruby>マスター！<br>
+          <span class="text-2xl sm:text-3xl text-orange-500"><ruby>学力<rt>がくりょく</rt></ruby>アップ<ruby>大作戦<rt>だいさくせん</rt></ruby></span>
+        </h1>
+        <p class="text-sm font-bold text-amber-800/80 mt-2">
+          お<ruby>勉強<rt>べんきょう</rt></ruby>してテストモンスターをたおそう！
+        </p>
+      </div>
+
+      <!-- キャラクター選択カード -->
+      <div class="my-auto py-4">
+        <p class="text-center font-extrabold text-base text-stone-700 mb-3">
+          どっちの主人公であそぶ？
+        </p>
+        <div class="grid grid-cols-2 gap-3">
+          <!-- 江奈子 (女の子) -->
+          <button type="button" onclick="selectCharacter('enako')" id="btn-char-enako" class="btn-pop bg-white border-4 border-pink-300 rounded-3xl p-3 flex flex-col items-center shadow-[0_5px_0_#F9A8D4] hover:bg-pink-50 transition">
+            <div class="w-24 h-24 mb-2 flex items-center justify-center" id="avatar-preview-enako"></div>
+            <span class="bg-pink-100 text-pink-600 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-1">女の子</span>
+            <span class="text-xl font-black text-stone-800"><ruby>江奈子<rt>えなこ</rt></ruby></span>
+            <span class="text-[11px] font-bold text-stone-500 mt-1 text-center">元気いっぱい！<br>がんばりやさん</span>
+          </button>
+
+          <!-- 涼斗 (男の子) -->
+          <button type="button" onclick="selectCharacter('ryoto')" id="btn-char-ryoto" class="btn-pop bg-white border-4 border-sky-300 rounded-3xl p-3 flex flex-col items-center shadow-[0_5px_0_#7DD3FC] hover:bg-sky-50 transition">
+            <div class="w-24 h-24 mb-2 flex items-center justify-center" id="avatar-preview-ryoto"></div>
+            <span class="bg-sky-100 text-sky-600 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-1">男の子</span>
+            <span class="text-xl font-black text-stone-800"><ruby>涼斗<rt>りょうと</rt></ruby></span>
+            <span class="text-[11px] font-bold text-stone-500 mt-1 text-center">好奇心おうせい！<br>チャレンジャー</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- スタート＆続きからボタン -->
+      <div class="space-y-3 mb-2">
+        <button type="button" onclick="startNewGame()" id="btn-start-game" disabled class="btn-pop w-full py-4 rounded-2xl font-black text-xl text-white bg-stone-300 shadow-[0_5px_0_#A8A29E] disabled:opacity-60 transition">
+          主人公をえらんでね
         </button>
-        <button type="button" id="pickRyoto" class="chara-choice" onclick="selectGender('male')">
-          <div id="previewMale"></div>
-          <div style="margin-top:6px;">男子：涼斗</div>
+
+        <button type="button" onclick="openRestoreFromStart()" class="w-full py-2.5 rounded-xl font-bold text-sm text-amber-800 bg-white/80 border-2 border-amber-300 active:scale-95 transition">
+          🔑 ふっかつのじゅもん（復元）から始める
         </button>
       </div>
-      <button type="button" class="btn btn-primary" onclick="startNewGame()">ゲームスタート！</button>
-    </section>
+    </div>
 
-    <!-- ゲーム本体 -->
-    <div id="gameContainer" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="timeLabel" style="font-size:17px; color:var(--primary-dark);">小学1年 4月</strong>
-          <span id="playerBadge" class="sub-text" style="font-weight:700;">江奈子</span>
+    <!-- ==================== 1. メインゲーム画面 (ヘッダー + コンテンツ + タブ) ==================== -->
+    
+    <!-- 上部ステータスヘッダー -->
+    <header class="bg-gradient-to-r from-amber-400 to-orange-400 text-white px-4 pt-3 pb-3 rounded-b-3xl shadow-md z-10 shrink-0">
+      <div class="flex items-center justify-between mb-2">
+        <!-- 学年・月バッジ -->
+        <div class="flex items-center gap-1.5 bg-white text-amber-700 px-3 py-1 rounded-full shadow-sm">
+          <span class="text-base">🏫</span>
+          <span id="header-grade-month" class="font-black text-base tracking-tight">小学1年生 4月</span>
         </div>
-        <div class="chara-row">
-          <div id="hudAvatar"></div>
-          <div class="status-grid" style="flex:1; margin-top:0;">
-            <div class="stat-box">
-              <div class="stat-label">学力</div>
-              <div id="statAcademic" class="stat-value">100</div>
+
+        <!-- 次のテストまでのカウントダウン / 音オンオフ -->
+        <div class="flex items-center gap-2">
+          <span id="header-next-test" class="text-xs font-extrabold bg-amber-600/40 px-2.5 py-1 rounded-full">
+            テストまであと2ヶ月
+          </span>
+          <button type="button" onclick="toggleSound()" id="btn-sound" class="w-8 h-8 rounded-full bg-white/25 flex items-center justify-center text-sm active:scale-90" title="音オン/オフ">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- キャラミニアイコン & 学力・体力バー -->
+      <div class="flex items-center gap-3 bg-white/20 backdrop-blur-sm rounded-2xl p-2">
+        <div class="flex flex-col items-center shrink-0">
+          <div id="header-avatar" class="w-12 h-12 bg-white rounded-2xl p-1 shadow-inner flex items-center justify-center"></div>
+          <span id="header-char-name" class="text-[11px] font-black mt-0.5 drop-shadow-xs">江奈子</span>
+        </div>
+        
+        <div class="flex-1 space-y-1.5">
+          <!-- 学力 -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold flex items-center gap-1">
+              ✏️ <ruby>学力<rt>がくりょく</rt></ruby>
+            </span>
+            <div class="flex items-center gap-1">
+              <span id="header-study" class="font-black text-lg leading-none">100</span>
             </div>
-            <div class="stat-box">
-              <div class="stat-label">体力</div>
-              <div id="statStamina" class="stat-value">100/100</div>
+          </div>
+
+          <!-- 体力ゲージ -->
+          <div>
+            <div class="flex items-center justify-between text-xs font-extrabold mb-0.5">
+              <span class="flex items-center gap-1">⚡ <ruby>体力<rt>たいりょく</rt></ruby></span>
+              <span><span id="header-stamina">100</span> / <span id="header-max-stamina">100</span></span>
             </div>
-            <div class="stat-box">
-              <div class="stat-label">テスト</div>
-              <div id="statTestMonth" class="stat-value" style="font-size:13px; line-height:24px;">6/9/12/3月</div>
+            <div class="w-full h-2.5 bg-amber-900/30 rounded-full overflow-hidden p-0.5">
+              <div id="header-stamina-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 100%;"></div>
             </div>
           </div>
         </div>
       </div>
+    </header>
 
-      <!-- 1. 行動選択画面 -->
-      <section id="screenAction" class="card" style="margin-top:12px;">
-        <h2 style="margin:0 0 8px; font-size:16px;">行動選択</h2>
-        <div class="action-grid">
-          <button type="button" class="action-btn" data-action="self" onclick="performAction('self')">
-            <div class="action-name">自学</div>
-            <div class="action-meta">成功率 95% / 学力 +10<br>体力 -10</div>
-          </button>
-          <button type="button" class="action-btn" data-action="book" onclick="performAction('book')">
-            <div class="action-name">教材</div>
-            <div class="action-meta">成功率 90% / 学力 +20<br>体力 -20</div>
-          </button>
-          <button type="button" class="action-btn" data-action="juku" onclick="performAction('juku')">
-            <div class="action-name">塾</div>
-            <div class="action-meta">成功率 85% / 学力 +30<br>体力 -30</div>
-          </button>
-          <button type="button" class="action-btn" data-action="stretch" onclick="performAction('stretch')">
-            <div class="action-name">ストレッチ</div>
-            <div class="action-meta">成功率 100% / 翌月体力 +10<br>体力 -10</div>
-          </button>
-        </div>
+    <!-- メインコンテンツ切り替えエリア -->
+    <main class="flex-1 overflow-y-auto no-scrollbar relative p-4 flex flex-col">
 
-        <div id="actionLog" class="log-box" style="margin-top:12px;">
-          今月の行動を選んでね。
-        </div>
+      <!-- ===== タブ1: 行動選択画面 ===== -->
+      <section id="tab-action" class="flex-1 flex flex-col justify-between space-y-3">
+        
+        <!-- キャラクターステージ＆吹き出しメッセージ -->
+        <div class="relative bg-gradient-to-b from-sky-100 to-emerald-50 border-2 border-sky-200 rounded-3xl p-3 flex flex-col items-center justify-center min-h-[170px] overflow-hidden">
+          <div class="absolute top-2 left-3 text-xl opacity-60">☁️</div>
+          <div class="absolute top-4 right-4 text-lg opacity-60">✨</div>
+          
+          <!-- 翌月ストレッチボーナス表示バッジ -->
+          <div id="stretch-bonus-badge" class="hidden absolute top-2 left-2 bg-emerald-500 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+            🧘 翌月体力 +10 予約中！
+          </div>
 
-        <div id="testReadyWrap" class="hidden" style="margin-top:12px;">
-          <button type="button" class="btn btn-danger" onclick="openTestBattle()">テストに進む</button>
-        </div>
+          <!-- ポップアップ演出用コンテナ -->
+          <div id="popup-container" class="absolute inset-0 pointer-events-none flex items-center justify-center z-20"></div>
 
-        <div id="graduationWrap" class="hidden" style="margin-top:12px;">
-          <div class="card" style="background:#fef9c3; border-color:#facc15; text-align:center;">
-            <div style="font-size:18px; font-weight:900;">小学校ご卒業おめでとう！</div>
-            <p class="sub-text" style="margin:6px 0 12px;">
-              すべてのテストを乗り越えて、いよいよ中学生へ！
+          <!-- 主人公アバター -->
+          <div id="stage-avatar" class="w-24 h-24 animate-float z-10 flex items-center justify-center"></div>
+
+          <!-- セリフ吹き出し -->
+          <div class="mt-1.5 bg-white/95 border-2 border-amber-200 rounded-2xl px-3.5 py-1.5 shadow-sm max-w-[95%] text-center z-10">
+            <p id="stage-message" class="text-xs sm:text-sm font-extrabold text-stone-700 leading-snug">
+              今月は何をしてすごそうかな？
             </p>
-            <button type="button" class="btn btn-primary" onclick="backToTitle()">タイトルへ戻る</button>
+          </div>
+        </div>
+
+        <!-- テスト予告バナー（6, 9, 12, 3月の場合に表示） -->
+        <div id="test-warning-banner" class="hidden bg-rose-100 border-2 border-rose-300 rounded-2xl px-3 py-2 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl animate-bounce">👾</span>
+            <p class="text-xs font-extrabold text-rose-700">
+              今月の<ruby>行動<rt>こうどう</rt></ruby>がおわると<span class="underline">定期テスト</span>がはじまるよ！
+            </p>
+          </div>
+        </div>
+
+        <!-- 4つの行動コマンドボタン -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-extrabold text-stone-500">▼ 今月の<ruby>行動<rt>こうどう</rt></ruby>をえらぶ（体力0で翌月へ）</h2>
+            <span class="text-[11px] font-bold text-amber-600">翌月に体力ぜんかいふく！</span>
+          </div>
+
+          <!-- テスト待機中（行動結果確認後）に表示される「テストに進む」エリア -->
+          <div id="proceed-test-area" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 text-center space-y-2 shadow-sm">
+            <p class="text-xs font-extrabold text-rose-700">
+              今月の<ruby>行動<rt>こうどう</rt></ruby>がおわったよ！いよいよ定期テストだ！
+            </p>
+            <button type="button" onclick="openTestModal()" class="btn-pop w-full py-3.5 rounded-2xl bg-rose-500 text-white font-black text-base shadow-[0_4px_0_#BE185D] flex items-center justify-center gap-2">
+              <span>👾</span> <span>テストに<ruby>進<rt>すす</rt></ruby>む</span>
+            </button>
+          </div>
+
+          <div id="action-buttons-grid" class="space-y-2">
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- 1. 自学 -->
+              <button type="button" onclick="doAction('self')" class="btn-pop bg-white border-2 border-sky-300 rounded-2xl p-2.5 text-left shadow-[0_4px_0_#7DD3FC] active:bg-sky-50 flex flex-col justify-between">
+                <div class="flex items-center justify-between w-full mb-1">
+                  <span class="text-xl">📓</span>
+                  <span class="text-[11px] font-extrabold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">成功率 95%</span>
+                </div>
+                <div class="font-black text-base text-stone-800"><ruby>自学<rt>じがく</rt></ruby></div>
+                <div class="flex items-center justify-between text-xs font-extrabold mt-0.5">
+                  <span class="text-sky-600">学力 +10</span>
+                  <span class="text-rose-500">体力 -10</span>
+                </div>
+              </button>
+
+              <!-- 2. 教材 -->
+              <button type="button" onclick="doAction('textbook')" class="btn-pop bg-white border-2 border-amber-300 rounded-2xl p-2.5 text-left shadow-[0_4px_0_#FCD34D] active:bg-amber-50 flex flex-col justify-between">
+                <div class="flex items-center justify-between w-full mb-1">
+                  <span class="text-xl">📚</span>
+                  <span class="text-[11px] font-extrabold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">成功率 90%</span>
+                </div>
+                <div class="font-black text-base text-stone-800"><ruby>教材<rt>きょうざい</rt></ruby></div>
+                <div class="flex items-center justify-between text-xs font-extrabold mt-0.5">
+                  <span class="text-amber-600">学力 +20</span>
+                  <span class="text-rose-500">体力 -20</span>
+                </div>
+              </button>
+
+              <!-- 3. 塾 -->
+              <button type="button" onclick="doAction('cram')" class="btn-pop bg-white border-2 border-purple-300 rounded-2xl p-2.5 text-left shadow-[0_4px_0_#D8B4FE] active:bg-purple-50 flex flex-col justify-between">
+                <div class="flex items-center justify-between w-full mb-1">
+                  <span class="text-xl">🏫</span>
+                  <span class="text-[11px] font-extrabold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">成功率 85%</span>
+                </div>
+                <div class="font-black text-base text-stone-800"><ruby>塾<rt>じゅく</rt></ruby></div>
+                <div class="flex items-center justify-between text-xs font-extrabold mt-0.5">
+                  <span class="text-purple-600">学力 +30</span>
+                  <span class="text-rose-500">体力 -30</span>
+                </div>
+              </button>
+
+              <!-- 4. ストレッチ -->
+              <button type="button" onclick="doAction('stretch')" class="btn-pop bg-white border-2 border-emerald-300 rounded-2xl p-2.5 text-left shadow-[0_4px_0_#6EE7B7] active:bg-emerald-50 flex flex-col justify-between">
+                <div class="flex items-center justify-between w-full mb-1">
+                  <span class="text-xl">🤸</span>
+                  <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">成功率 100%</span>
+                </div>
+                <div class="font-black text-base text-stone-800">ストレッチ</div>
+                <div class="flex items-center justify-between text-xs font-extrabold mt-0.5">
+                  <span class="text-emerald-600">翌月体力 +10</span>
+                  <span class="text-rose-500">体力 -10</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- 任意で次の月へ進むボタン -->
+            <button type="button" onclick="restToNextMonth()" class="btn-pop w-full py-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-xs shadow-[0_2px_0_#FCD34D]">
+              🛌 今月はおわって<ruby>次<rt>つぎ</rt></ruby>の月へすすむ（休む）
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- 2. お勉強ブースト画面 -->
-      <section id="screenBoost" class="card hidden" style="margin-top:12px;">
-        <h2 style="margin:0 0 4px; font-size:16px;">お勉強ブースト（算数3問）</h2>
-        <p class="sub-text" style="margin:0 0 10px;">3問正解で学力 +1！</p>
-        <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:6px;">
-          <span id="mathProgress">第 1 / 3 問</span>
-          <span id="mathCorrectCount">正解: 0</span>
+      <!-- ===== タブ2: お勉強ブースト画面 (算数ミニゲーム) ===== -->
+      <section id="tab-boost" class="hidden flex-1 flex flex-col justify-between space-y-2">
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 text-center">
+          <div class="flex items-center justify-between mb-1">
+            <span class="bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+              算数トレーニング
+            </span>
+            <span id="boost-progress" class="text-xs font-black text-indigo-700">
+              第 1 / 3 問
+            </span>
+          </div>
+          <p class="text-[11px] font-bold text-indigo-800">
+            3問せいかいするごとに <span class="text-rose-500 font-black">学力 +1</span> アップ！
+          </p>
         </div>
-        <div id="mathQuestion" style="font-size:32px; font-weight:900; text-align:center; padding:12px 0;">12 + 8 = ?</div>
-        <input id="mathInput" class="math-answer" type="text" readonly value="" placeholder="答えを入力" />
-        <div class="keypad">
-          <button type="button" class="key-btn" onclick="pressNum('7')">7</button>
-          <button type="button" class="key-btn" onclick="pressNum('8')">8</button>
-          <button type="button" class="key-btn" onclick="pressNum('9')">9</button>
-          <button type="button" class="key-btn" onclick="pressNum('4')">4</button>
-          <button type="button" class="key-btn" onclick="pressNum('5')">5</button>
-          <button type="button" class="key-btn" onclick="pressNum('6')">6</button>
-          <button type="button" class="key-btn" onclick="pressNum('1')">1</button>
-          <button type="button" class="key-btn" onclick="pressNum('2')">2</button>
-          <button type="button" class="key-btn" onclick="pressNum('3')">3</button>
-          <button type="button" class="key-btn" onclick="clearNum()">C</button>
-          <button type="button" class="key-btn" onclick="pressNum('0')">0</button>
-          <button type="button" class="key-btn" style="background:#2563eb; color:#fff;" onclick="submitMath()">決定</button>
+
+        <!-- 問題表示モニター -->
+        <div class="bg-white border-4 border-indigo-300 rounded-3xl p-4 shadow-inner flex flex-col items-center justify-center relative my-auto min-h-[130px]">
+          <div id="boost-feedback" class="hidden absolute inset-0 bg-white/95 rounded-2xl flex flex-col items-center justify-center z-10 p-2 text-center">
+            <span id="boost-feedback-icon" class="text-4xl mb-1">⭕</span>
+            <p id="boost-feedback-text" class="font-black text-lg text-indigo-700">せいかい！</p>
+          </div>
+
+          <div class="text-3xl sm:text-4xl font-black text-stone-800 tracking-wider flex items-center gap-2">
+            <span id="math-question">7 + 8 =</span>
+            <span id="math-answer-box" class="inline-block min-w-[64px] h-12 leading-[44px] text-center bg-amber-100 border-2 border-amber-400 rounded-xl text-amber-700 px-2">
+              ?
+            </span>
+          </div>
         </div>
-        <div id="mathFeedback" class="log-box" style="margin-top:10px; min-height:46px;">答えを入力してね。</div>
+
+        <!-- 小学生が押しやすい大きなテンキー -->
+        <div class="grid grid-cols-3 gap-2 pb-1">
+          <button type="button" onclick="inputMathNum(1)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">1</button>
+          <button type="button" onclick="inputMathNum(2)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">2</button>
+          <button type="button" onclick="inputMathNum(3)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">3</button>
+          <button type="button" onclick="inputMathNum(4)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">4</button>
+          <button type="button" onclick="inputMathNum(5)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">5</button>
+          <button type="button" onclick="inputMathNum(6)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">6</button>
+          <button type="button" onclick="inputMathNum(7)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">7</button>
+          <button type="button" onclick="inputMathNum(8)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">8</button>
+          <button type="button" onclick="inputMathNum(9)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">9</button>
+          
+          <button type="button" onclick="clearMathInput()" class="btn-pop bg-rose-100 border-2 border-rose-300 rounded-2xl py-3 text-base font-black text-rose-600 shadow-[0_3px_0_#FDA4AF]">けす</button>
+          <button type="button" onclick="inputMathNum(0)" class="btn-pop bg-white border-2 border-stone-200 rounded-2xl py-3 text-2xl font-black text-stone-700 shadow-[0_3px_0_#D6D3D1]">0</button>
+          <button type="button" onclick="submitMathAnswer()" class="btn-pop bg-emerald-400 border-2 border-emerald-500 rounded-2xl py-3 text-lg font-black text-white shadow-[0_3px_0_#059669]">こたえる</button>
+        </div>
       </section>
 
-      <!-- 3. 設定画面 -->
-      <section id="screenSettings" class="card hidden" style="margin-top:12px;">
-        <h2 style="margin:0 0 8px; font-size:16px;">設定・バックアップ</h2>
-        <p class="sub-text" style="margin:0 0 8px;">ふっかつのじゅもん（セーブデータ）をコピーして保存・復元できます。</p>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <button type="button" class="btn btn-primary" onclick="exportBackup()">バックアップ作成</button>
-          <button type="button" class="btn btn-soft" onclick="copyBackup()">コピー</button>
+      <!-- ===== タブ3: 設定・バックアップ画面 ===== -->
+      <section id="tab-settings" class="hidden flex-1 flex flex-col space-y-4 pb-4">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-4 space-y-3">
+          <h2 class="font-black text-base text-amber-800 flex items-center gap-1.5">
+            <span>💾</span> データのバックアップ（ふっかつのじゅもん）
+          </h2>
+          <p class="text-xs font-bold text-stone-600 leading-relaxed">
+            今の記録を「じゅもん」にして保存できるよ！別のスマホやブラウザでも続きから遊べます。
+          </p>
+
+          <!-- コード書き出し -->
+          <div>
+            <label class="block text-xs font-extrabold text-stone-500 mb-1">今のデータのじゅもん：</label>
+            <div class="flex gap-2">
+              <input type="text" id="backup-export-input" readonly class="flex-1 bg-white border-2 border-amber-300 rounded-xl px-3 py-2 text-xs font-mono text-stone-700 select-all" value="">
+              <button type="button" onclick="copyBackupCode()" class="btn-pop bg-amber-400 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow-[0_3px_0_#D97706] shrink-0">
+                コピー
+              </button>
+            </div>
+            <p id="copy-status-msg" class="text-[11px] font-extrabold text-emerald-600 mt-1 h-4"></p>
+          </div>
+
+          <hr class="border-amber-200/70">
+
+          <!-- コード復元 -->
+          <div>
+            <label class="block text-xs font-extrabold text-stone-500 mb-1">じゅもんを入れてデータを復元する：</label>
+            <textarea id="backup-import-input" rows="2" placeholder="ここにじゅもんを貼り付けてね" class="w-full bg-white border-2 border-sky-300 rounded-xl p-2.5 text-xs font-mono text-stone-700 focus:outline-none focus:border-sky-500"></textarea>
+            <button type="button" onclick="importBackupCode()" class="btn-pop w-full mt-2 bg-sky-400 text-white font-black text-sm py-2.5 rounded-xl shadow-[0_3px_0_#0284C7]">
+              🔄 データを復元する
+            </button>
+            <p id="import-status-msg" class="text-xs font-extrabold mt-1 text-center h-4"></p>
+          </div>
         </div>
-        <textarea id="backupText" placeholder="ここにふっかつのじゅもんが表示されます／貼り付けてください"></textarea>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button type="button" class="btn btn-success" onclick="importBackup()">復元する</button>
-          <button type="button" class="btn btn-danger" onclick="resetGameData()">初期化</button>
+
+        <!-- プレイ記録サマリー -->
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 space-y-2">
+          <h3 class="font-black text-sm text-stone-700">📊 現在のきろく</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+            <div class="bg-stone-50 p-2 rounded-xl">主人公：<span id="stat-name" class="font-black text-stone-800">-</span></div>
+            <div class="bg-stone-50 p-2 rounded-xl">お勉強ブーストクリア：<span id="stat-boost-count" class="font-black text-indigo-600">0</span>回</div>
+          </div>
         </div>
-        <div id="settingsMsg" class="log-box" style="margin-top:10px; min-height:44px;">準備完了</div>
+
+        <!-- 最初からやり直す -->
+        <div class="pt-2">
+          <button type="button" onclick="openResetConfirm()" class="w-full py-3 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-600 font-black text-sm active:scale-95 transition">
+            ⚠️ データをけして最初からやり直す
+          </button>
+        </div>
       </section>
 
-      <!-- 下部ナビゲーション -->
-      <nav class="nav-bar">
-        <button type="button" id="navAction" class="nav-btn active" onclick="switchTab('action')">行動選択</button>
-        <button type="button" id="navBoost" class="nav-btn" onclick="switchTab('boost')">お勉強ブースト</button>
-        <button type="button" id="navSettings" class="nav-btn" onclick="switchTab('settings')">設定</button>
-      </nav>
+    </main>
+
+    <!-- 下部ナビゲーションタブ -->
+    <nav class="bg-white border-t-2 border-amber-200 px-3 py-2 flex justify-around items-center shrink-0 z-10">
+      <button type="button" onclick="switchTab('action')" id="nav-action" class="flex-1 flex flex-col items-center py-1.5 rounded-2xl bg-amber-100 text-amber-700 font-black transition">
+        <span class="text-xl leading-none mb-0.5">🎒</span>
+        <span class="text-[11px]"><ruby>行動選択<rt>こうどう</rt></ruby></span>
+      </button>
+
+      <button type="button" onclick="switchTab('boost')" id="nav-boost" class="flex-1 flex flex-col items-center py-1.5 rounded-2xl text-stone-400 font-bold hover:bg-stone-50 transition mx-1.5">
+        <span class="text-xl leading-none mb-0.5">✏️</span>
+        <span class="text-[11px]">お<ruby>勉強<rt>べんきょう</rt></ruby>ブースト</span>
+      </button>
+
+      <button type="button" onclick="switchTab('settings')" id="nav-settings" class="flex-1 flex flex-col items-center py-1.5 rounded-2xl text-stone-400 font-bold hover:bg-stone-50 transition">
+        <span class="text-xl leading-none mb-0.5">⚙️</span>
+        <span class="text-[11px]"><ruby>設定<rt>せってい</rt></ruby></span>
+      </button>
+    </nav>
+
+    <!-- ==================== 2. 定期テスト モンスターバトルモーダル ==================== -->
+    <div id="modal-test" class="hidden absolute inset-0 z-30 bg-slate-900/95 backdrop-blur-sm flex flex-col justify-between p-4 text-white overflow-y-auto">
+      
+      <!-- テストタイトルヘッダー -->
+      <div class="text-center mt-1">
+        <span id="test-badge" class="inline-block bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full animate-pulse">
+          定期テスト発生！
+        </span>
+        <h2 id="test-title" class="text-2xl font-black text-amber-300 mt-1 drop-shadow">
+          1年生 1学期中間テスト
+        </h2>
+      </div>
+
+      <!-- モンスター表示エリア -->
+      <div class="bg-slate-800/90 border-2 border-slate-600 rounded-3xl p-4 flex flex-col items-center relative my-2">
+        <div class="w-full flex justify-between items-center text-xs font-extrabold mb-1">
+          <span id="monster-name" class="text-rose-300 text-sm">テストン</span>
+          <span class="bg-slate-700 px-2.5 py-1 rounded-full">
+            合格ライン(HP)：<span id="monster-hp" class="text-amber-300 text-base font-black">120</span>
+          </span>
+        </div>
+
+        <!-- モンスターSVGイラスト -->
+        <div id="monster-svg-container" class="w-32 h-32 my-1 animate-float flex items-center justify-center"></div>
+
+        <!-- バトルログ・計算結果表示 -->
+        <div id="battle-log-box" class="w-full bg-slate-950/80 rounded-2xl p-3 text-center border border-slate-700 min-h-[76px] flex flex-col justify-center">
+          <p id="battle-log-text" class="text-xs sm:text-sm font-bold text-slate-200 leading-relaxed">
+            サイコロをタップしてふろう！<br>
+            あなたの学力：<span id="battle-my-study" class="text-sky-300 font-black">100</span> ＋ サイコロボーナス！
+          </p>
+        </div>
+      </div>
+
+      <!-- サイコロ＆アクションエリア -->
+      <div class="flex flex-col items-center mb-2">
+        <!-- タップできるサイコロ -->
+        <div id="dice-area" class="flex flex-col items-center">
+          <button type="button" onclick="rollTestDice()" id="btn-roll-dice" class="btn-pop w-24 h-24 bg-white rounded-3xl border-4 border-amber-400 shadow-[0_6px_0_#D97706] flex items-center justify-center text-slate-800 mb-2">
+            <div id="dice-face" class="w-16 h-16 flex items-center justify-center"></div>
+          </button>
+          <span id="dice-hint" class="text-xs font-extrabold text-amber-300 animate-bounce">
+            👆 サイコロをタップして攻撃！
+          </span>
+        </div>
+
+        <!-- 合格時ボタン -->
+        <div id="test-win-actions" class="hidden w-full space-y-2">
+          <button type="button" onclick="finishTestSuccess()" class="btn-pop w-full py-3.5 rounded-2xl bg-emerald-500 font-black text-lg text-white shadow-[0_4px_0_#047857]">
+            🎉 やったね！つぎの月へすすむ
+          </button>
+        </div>
+
+        <!-- 不合格時（救済）ボタン -->
+        <div id="test-lose-actions" class="hidden w-full space-y-2">
+          <button type="button" onclick="retryTest()" class="btn-pop w-full py-3 rounded-2xl bg-amber-400 font-black text-base text-slate-900 shadow-[0_4px_0_#B45309]">
+            🎲 もういちどテストに挑む（サイコロをふる）
+          </button>
+          <button type="button" onclick="goBoostFromTest()" class="btn-pop w-full py-3 rounded-2xl bg-indigo-500 font-black text-sm text-white shadow-[0_4px_0_#3730A3]">
+            ✏️ お勉強ブーストへ行く（学力を上げる）
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <!-- テストバトルモーダル -->
-  <div id="battleModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong id="monsterName" style="font-size:18px; color:var(--danger);">テストモンスター</strong>
-        <span id="monsterHpText" style="font-weight:800;">HP 0 / 0</span>
-      </div>
-      <div class="monster-bar">
-        <div id="monsterHpBar" class="monster-fill" style="width:100%;"></div>
-      </div>
-      <div id="monsterArt" style="text-align:center; font-size:46px; padding:6px 0;">👾</div>
+    <!-- ==================== 3. 卒業エンディング画面 (6年生3月クリア時) ==================== -->
+    <div id="screen-ending" class="hidden absolute inset-0 z-50 bg-gradient-to-b from-pink-100 via-amber-50 to-sky-100 flex flex-col justify-between p-6 text-center overflow-y-auto">
+      <div id="sakura-container" class="pointer-events-none"></div>
 
-      <div class="dice-stage">
-        <button type="button" id="diceBtn" class="dice-btn">？</button>
-        <div id="diceHint" class="sub-text" style="font-weight:700;">サイコロをタップして振ろう！</div>
+      <div class="mt-4 z-10">
+        <span class="inline-block bg-pink-500 text-white text-xs font-black px-4 py-1 rounded-full shadow mb-2">
+          🎓 小学校 6年間 達成！
+        </span>
+        <h2 class="text-3xl font-black text-pink-600 drop-shadow-sm">
+          <ruby>卒業<rt>そつぎょう</rt></ruby>おめでとう！
+        </h2>
+        <p id="ending-subtitle" class="text-sm font-extrabold text-stone-700 mt-1">
+          りっぱな<ruby>中学生<rt>ちゅうがくせい</rt></ruby>へ！
+        </p>
       </div>
 
-      <div id="battleLog" class="log-box">攻撃力＝自分の学力＋サイコロの出目</div>
+      <!-- 中学校の校門と主人公のイラスト -->
+      <div class="my-auto py-3 flex flex-col items-center z-10">
+        <div class="relative w-full max-w-[280px] bg-white/80 border-4 border-pink-300 rounded-3xl p-4 shadow-lg flex flex-col items-center">
+          <!-- 中学校校門SVG -->
+          <svg viewBox="0 0 200 90" class="w-48 h-24 mb-1">
+            <rect x="20" y="25" width="22" height="60" rx="3" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/>
+            <rect x="158" y="25" width="22" height="60" rx="3" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/>
+            <rect x="25" y="32" width="12" height="36" rx="1" fill="#FFFBEB" stroke="#A8A29E"/>
+            <text x="31" y="46" font-size="8" font-weight="bold" fill="#44403C" text-anchor="middle">祝</text>
+            <text x="31" y="56" font-size="8" font-weight="bold" fill="#44403C" text-anchor="middle">中</text>
+            <text x="31" y="66" font-size="8" font-weight="bold" fill="#44403C" text-anchor="middle">学</text>
+            <!-- 桜の木 -->
+            <circle cx="20" cy="18" r="16" fill="#FBCFE8"/>
+            <circle cx="38" cy="20" r="13" fill="#F9A8D4"/>
+            <circle cx="178" cy="18" r="16" fill="#FBCFE8"/>
+            <circle cx="160" cy="22" r="12" fill="#F9A8D4"/>
+            <!-- 道 -->
+            <path d="M45 85 L75 55 L125 55 L155 85 Z" fill="#FDE68A"/>
+          </svg>
 
-      <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
-        <button type="button" id="battleNextBtn" class="btn btn-success hidden" onclick="completeTestBattle()">次の月へ進む</button>
-        <button type="button" id="battleRetryBoostBtn" class="btn btn-accent hidden" onclick="retryWithBoost()">お勉強ブーストで鍛え直す</button>
+          <!-- 成長した主人公 -->
+          <div id="ending-avatar" class="w-24 h-24 -mt-8 animate-float flex items-center justify-center"></div>
+
+          <div class="mt-2 bg-amber-100 rounded-2xl px-4 py-2 w-full">
+            <div class="text-xs font-bold text-amber-800">最終<ruby>学力<rt>がくりょく</rt></ruby>スコア</div>
+            <div id="ending-final-study" class="text-3xl font-black text-amber-600">500</div>
+            <div id="ending-rank" class="text-xs font-black text-pink-600 mt-0.5">称号：スーパー天才中学生！</div>
+          </div>
+        </div>
+
+        <p class="text-xs font-bold text-stone-600 mt-4 leading-relaxed px-2">
+          6年間のお勉強とテスト、本当によくがんばりました！<br>
+          新しい制服に身を包み、ワクワクする中学校生活へ出発だ！
+        </p>
+      </div>
+
+      <div class="z-10 mb-2">
+        <button type="button" onclick="resetGameCompletely()" class="btn-pop w-full py-3.5 rounded-2xl bg-pink-500 text-white font-black text-base shadow-[0_4px_0_#BE185D]">
+          🌸 タイトルにもどる（もう1回あそぶ）
+        </button>
       </div>
     </div>
+
+    <!-- ==================== 4. カスタム確認/メッセージモーダル (alert/confirm不使用) ==================== -->
+    <div id="custom-dialog" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-5">
+      <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 w-full max-w-[340px] text-center shadow-2xl space-y-4">
+        <div id="dialog-icon" class="text-4xl">💡</div>
+        <h3 id="dialog-title" class="text-lg font-black text-stone-800">確認</h3>
+        <p id="dialog-message" class="text-xs font-bold text-stone-600 leading-relaxed"></p>
+        <div id="dialog-buttons" class="flex gap-2 justify-center"></div>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    const STORAGE_KEY = "shogakusei_master_save_v1";
-    const TEST_MONTHS = [6, 9, 12, 3];
+    // ==========================================
+    // 1. グローバル状態管理 & 定数
+    // ==========================================
+    const STORAGE_KEY = 'shogakusei_master_save_v1';
 
-    const ACTION_DEFS = {
-      self:    { name: "自学",       rate: 0.95, academic: 10, staminaCost: 10, nextStaminaBonus: 0 },
-      book:    { name: "教材",       rate: 0.90, academic: 20, staminaCost: 20, nextStaminaBonus: 0 },
-      juku:    { name: "塾",         rate: 0.85, academic: 30, staminaCost: 30, nextStaminaBonus: 0 },
-      stretch: { name: "ストレッチ", rate: 1.00, academic: 0,  staminaCost: 10, nextStaminaBonus: 10 }
+    let gameState = {
+      started: false,
+      character: null, // 'enako' | 'ryoto'
+      grade: 1,        // 1 ~ 6
+      month: 4,        // 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3
+      study: 100,
+      stamina: 100,
+      maxStamina: 100,
+      nextMonthStaminaBonus: 0,
+      pendingTest: false,
+      boostClearCount: 0,
+      soundEnabled: true
     };
 
-    let selectedGender = "female";
-    let state = null;
-    let currentTab = "action";
+    let tempSelectedChar = null;
 
-    // バトル制御（2回目以降も演出をスキップさせず、毎回1〜6を抽選）
-    let rollSessionId = 0;
-    let dicePhase = "idle"; // 'idle' | 'rolling' | 'done'
-    let diceIntervalId = null;
-    let diceTimeoutId = null;
-    let battleMonsterMaxHp = 100;
-    let battleMonsterHp = 100;
-    let battleWon = false;
+    let mathState = {
+      questionCount: 1,
+      currentAnswer: 0,
+      userInput: '',
+      isLocked: false
+    };
 
-    // 算数ブースト状態
-    let mathQuestions = [];
-    let mathIndex = 0;
-    let mathCorrect = 0;
+    // ==========================================
+    // 2. サウンドエフェクト (Tone.js)
+    // ==========================================
+    let synth = null;
 
-    function renderAvatarSvg(gender, size) {
-      if (gender === "male") {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">
-          <circle cx="40" cy="40" r="38" fill="#dbeafe"/>
-          <circle cx="40" cy="44" r="21" fill="#fde68a"/>
-          <path d="M18 36 Q40 10 62 36 Q56 24 40 25 Q24 24 18 36 Z" fill="#1e3a8a"/>
-          <circle cx="32" cy="44" r="3" fill="#0f172a"/>
-          <circle cx="48" cy="44" r="3" fill="#0f172a"/>
-          <path d="M34 54 Q40 59 46 54" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        </svg>`;
-      }
-      return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">
-        <circle cx="40" cy="40" r="38" fill="#fce7f3"/>
-        <circle cx="40" cy="45" r="20" fill="#fde68a"/>
-        <path d="M18 42 Q20 16 40 16 Q60 16 62 42 Q55 27 40 27 Q25 27 18 42 Z" fill="#7c2d12"/>
-        <circle cx="32" cy="45" r="3" fill="#0f172a"/>
-        <circle cx="48" cy="45" r="3" fill="#0f172a"/>
-        <path d="M34 54 Q40 60 46 54" stroke="#be185d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      </svg>`;
-    }
-
-    function selectGender(gender) {
-      selectedGender = gender;
-      document.getElementById("pickEnako").classList.toggle("selected", gender === "female");
-      document.getElementById("pickRyoto").classList.toggle("selected", gender === "male");
-    }
-
-    function getMaxStaminaForGrade(grade) {
-      return 100 + (grade - 1) * 20;
-    }
-
-    function createInitialState(gender) {
-      return {
-        gender,
-        name: gender === "male" ? "涼斗" : "江奈子",
-        grade: 1,
-        month: 4,
-        academic: 100,
-        stamina: 100,
-        nextStaminaBonus: 0,
-        testPending: false,
-        graduated: false,
-        lastLog: "小学1年4月がはじまった！行動を選んでね。"
-      };
-    }
-
-    function startNewGame() {
-      state = createInitialState(selectedGender);
-      saveState();
-      document.getElementById("startScreen").classList.add("hidden");
-      document.getElementById("gameContainer").classList.remove("hidden");
-      currentTab = "action";
-      switchTab("action");
-      renderAll();
-    }
-
-    function backToTitle() {
-      clearDiceTimers();
-      closeBattleModal();
-      document.getElementById("gameContainer").classList.add("hidden");
-      document.getElementById("startScreen").classList.remove("hidden");
-    }
-
-    function saveState() {
-      if (!state) return;
+    function initAudio() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!synth && typeof Tone !== 'undefined') {
+          synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          synth.volume.value = -8;
+        }
+        if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state !== 'running') {
+          Tone.start();
+        }
       } catch (e) {}
     }
 
-    function switchTab(tab) {
-      currentTab = tab;
-      document.getElementById("screenAction").classList.toggle("hidden", tab !== "action");
-      document.getElementById("screenBoost").classList.toggle("hidden", tab !== "boost");
-      document.getElementById("screenSettings").classList.toggle("hidden", tab !== "settings");
-
-      document.getElementById("navAction").classList.toggle("active", tab === "action");
-      document.getElementById("navBoost").classList.toggle("active", tab === "boost");
-      document.getElementById("navSettings").classList.toggle("active", tab === "settings");
-
-      if (tab === "boost") {
-        startMathRound();
-      }
-    }
-
-    function isTestMonth(month) {
-      return TEST_MONTHS.includes(month);
-    }
-
-    function renderAll() {
-      if (!state) return;
-      const maxStamina = getMaxStaminaForGrade(state.grade);
-      document.getElementById("timeLabel").textContent = `小学${state.grade}年 ${state.month}月`;
-      document.getElementById("playerBadge").textContent = state.name;
-      document.getElementById("hudAvatar").innerHTML = renderAvatarSvg(state.gender, 54);
-      document.getElementById("statAcademic").textContent = String(state.academic);
-      document.getElementById("statStamina").textContent = `${state.stamina}/${maxStamina}`;
-      document.getElementById("actionLog").textContent = state.lastLog;
-
-      const disableActions = state.graduated || state.testPending;
-      document.querySelectorAll(".action-btn").forEach((btn) => {
-        const key = btn.getAttribute("data-action");
-        const cost = ACTION_DEFS[key].staminaCost;
-        btn.disabled = disableActions || state.stamina < cost;
-      });
-
-      document.getElementById("testReadyWrap").classList.toggle("hidden", !state.testPending || state.graduated);
-      document.getElementById("graduationWrap").classList.toggle("hidden", !state.graduated);
-    }
-
-    function advanceToNextMonth(prefixMsg) {
-      if (state.grade === 6 && state.month === 3) {
-        state.graduated = true;
-        state.testPending = false;
-        state.lastLog = `${prefixMsg}\n6年3月のテストに合格！中学へ進みます！`;
-        saveState();
-        renderAll();
-        return;
-      }
-
-      let nextGrade = state.grade;
-      let nextMonth = state.month + 1;
-      if (nextMonth > 12) {
-        nextMonth = 1;
-        nextGrade += 1;
-      }
-      if (nextGrade > 6) {
-        state.graduated = true;
-        state.testPending = false;
-        state.lastLog = `${prefixMsg}\n卒業おめでとう！`;
-        saveState();
-        renderAll();
-        return;
-      }
-
-      const nextMax = getMaxStaminaForGrade(nextGrade) + state.nextStaminaBonus;
-      state.grade = nextGrade;
-      state.month = nextMonth;
-      state.stamina = nextMax;
-      state.nextStaminaBonus = 0;
-      state.testPending = false;
-      state.lastLog = `${prefixMsg}\n次の月（小学${nextGrade}年${nextMonth}月）へ進み、体力が全回復（${nextMax}）した！`;
-      saveState();
-      renderAll();
-    }
-
-    function performAction(key) {
-      if (!state || state.graduated || state.testPending) return;
-      const def = ACTION_DEFS[key];
-      if (state.stamina < def.staminaCost) return;
-
-      state.stamina -= def.staminaCost;
-      const success = Math.random() <= def.rate;
-      let msg = `${def.name}を実行！体力 -${def.staminaCost}`;
-
-      if (success) {
-        if (def.academic > 0) {
-          state.academic += def.academic;
-          msg += `、成功！学力 +${def.academic}`;
+    function playSound(type) {
+      if (!gameState.soundEnabled) return;
+      try {
+        initAudio();
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'tap') {
+          synth.triggerAttackRelease('C5', '32n', now);
+        } else if (type === 'success') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+        } else if (type === 'fail') {
+          synth.triggerAttackRelease(['E4', 'Eb4'], '8n', now);
+        } else if (type === 'dice') {
+          synth.triggerAttackRelease('G5', '64n', now);
+        } else if (type === 'win') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.1);
+          synth.triggerAttackRelease('G5', '16n', now + 0.2);
+          synth.triggerAttackRelease('C6', '8n', now + 0.3);
         }
-        if (def.nextStaminaBonus > 0) {
-          state.nextStaminaBonus += def.nextStaminaBonus;
-          msg += `、成功！翌月の体力 +${def.nextStaminaBonus}`;
-        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('btn-sound').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+      if (gameState.soundEnabled) playSound('tap');
+      saveGame();
+    }
+
+    // ==========================================
+    // 3. SVGイラスト生成 (江奈子・涼斗・サイコロ・モンスター)
+    // ==========================================
+    function getCharacterSVG(type) {
+      if (type === 'enako') {
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="24" cy="52" r="16" fill="#5C3A21"/>
+            <circle cx="96" cy="52" r="16" fill="#5C3A21"/>
+            <circle cx="31" cy="40" r="5" fill="#F472B6"/>
+            <circle cx="89" cy="40" r="5" fill="#F472B6"/>
+            <path d="M28 50 Q28 92 42 95 L78 95 Q92 92 92 50 Z" fill="#5C3A21"/>
+            <path d="M36 92 Q60 85 84 92 L90 118 L30 118 Z" fill="#F472B6"/>
+            <path d="M48 90 L60 105 L72 90 Z" fill="#FFFFFF"/>
+            <circle cx="60" cy="103" r="3.5" fill="#FBBF24"/>
+            <circle cx="60" cy="56" r="28" fill="#FFE4C4"/>
+            <path d="M32 52 Q36 26 60 26 Q84 26 88 52 Q76 42 66 50 Q60 40 52 50 Q42 42 32 52 Z" fill="#5C3A21"/>
+            <circle cx="49" cy="58" r="4" fill="#3B2E2A"/>
+            <circle cx="47.5" cy="56.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="71" cy="58" r="4" fill="#3B2E2A"/>
+            <circle cx="69.5" cy="56.5" r="1.4" fill="#FFFFFF"/>
+            <ellipse cx="42" cy="65" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
+            <ellipse cx="78" cy="65" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
+            <path d="M54 67 Q60 74 66 67" fill="none" stroke="#E11D48" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        `;
       } else {
-        msg += "、惜しくも失敗…！";
+        return `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <path d="M34 92 Q60 85 86 92 L92 118 L28 118 Z" fill="#38BDF8"/>
+            <path d="M46 90 L60 102 L74 90 Z" fill="#FACC15"/>
+            <circle cx="60" cy="58" r="28" fill="#FFE0BD"/>
+            <path d="M30 56 Q28 28 45 24 L52 16 L60 23 L70 15 L76 25 Q92 30 90 56 Q80 42 68 48 L60 39 L50 48 Q40 42 30 56 Z" fill="#292524"/>
+            <path d="M43 50 L53 52" stroke="#292524" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M77 50 L67 52" stroke="#292524" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="49" cy="59" r="4" fill="#292524"/>
+            <circle cx="47.5" cy="57.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="71" cy="59" r="4" fill="#292524"/>
+            <circle cx="69.5" cy="57.5" r="1.4" fill="#FFFFFF"/>
+            <ellipse cx="42" cy="66" rx="4" ry="2.2" fill="#FDBA74" opacity="0.8"/>
+            <ellipse cx="78" cy="66" rx="4" ry="2.2" fill="#FDBA74" opacity="0.8"/>
+            <path d="M52 68 Q60 76 68 68 Z" fill="#EF4444"/>
+          </svg>
+        `;
       }
-
-      if (isTestMonth(state.month)) {
-        state.testPending = true;
-        state.lastLog = `${msg}\n今月はテスト月！「テストに進む」を押して挑戦しよう。`;
-        saveState();
-        renderAll();
-        return;
-      }
-
-      if (state.stamina <= 0) {
-        advanceToNextMonth(`${msg}\n体力がなくなったため次の月へ移行！`);
-        return;
-      }
-
-      state.lastLog = msg;
-      saveState();
-      renderAll();
     }
 
-    // テストモンスターHP（体力分行動して学力が伸びる前提で上方修正）
+    function getDiceSVG(val) {
+      if (val === '?') {
+        return `
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <text x="32" y="45" font-size="38" font-weight="900" fill="#F59E0B" text-anchor="middle">?</text>
+          </svg>
+        `;
+      }
+      const dots = {
+        1: [[32, 32, 7, '#EF4444']],
+        2: [[18, 18, 5.5, '#1E293B'], [46, 46, 5.5, '#1E293B']],
+        3: [[16, 16, 5, '#1E293B'], [32, 32, 5, '#1E293B'], [48, 48, 5, '#1E293B']],
+        4: [[18, 18, 5.5, '#EF4444'], [46, 18, 5.5, '#EF4444'], [18, 46, 5.5, '#EF4444'], [46, 46, 5.5, '#EF4444']],
+        5: [[16, 16, 5, '#1E293B'], [48, 16, 5, '#1E293B'], [32, 32, 5, '#1E293B'], [16, 48, 5, '#1E293B'], [48, 48, 5, '#1E293B']],
+        6: [[18, 15, 4.8, '#1E293B'], [46, 15, 4.8, '#1E293B'], [18, 32, 4.8, '#1E293B'], [46, 32, 4.8, '#1E293B'], [18, 49, 4.8, '#1E293B'], [46, 49, 4.8, '#1E293B']]
+      };
+      const circles = (dots[val] || dots[1])
+        .map(([cx, cy, r, fill]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`)
+        .join('');
+      return `<svg viewBox="0 0 64 64" class="w-full h-full">${circles}</svg>`;
+    }
+
     function getTestMonsterInfo(grade, month) {
-      const termIndex = TEST_MONTHS.indexOf(month);
-      const step = (grade - 1) * 4 + (termIndex >= 0 ? termIndex : 0) + 1;
-      const names = [
-        "計算スライム", "漢字ゴーレム", "理科ドローン", "社会ドラゴン",
-        "文章題キング", "図形フェニックス", "模試ワイバーン", "入試マスター"
-      ];
-      const icons = ["👾", "🪨", "🤖", "🐉", "👑", "🔥", "🦇", "👹"];
-      const hp = Math.round(135 + step * 52 + Math.pow(step, 1.35) * 14);
+      const termMap = {
+        6:  { label: '1学期中間テスト', idx: 1, name: 'カキトリ・スライム', color: '#38BDF8', horn: '#FACC15' },
+        9:  { label: '1学期期末テスト', idx: 2, name: 'ケイサン・ゴーレム', color: '#FB923C', horn: '#EF4444' },
+        12: { label: '2学期期末テスト', idx: 3, name: 'カンジ・ドラゴン',   color: '#A855F7', horn: '#38BDF8' },
+        3:  { label: grade === 6 ? '小学校卒業テスト' : '学年末まとめテスト', idx: 4, name: grade === 6 ? 'ダイマオウ・ソツギョウ' : 'テスト・キング', color: '#F43F5E', horn: '#FDE047' }
+      };
+      const t = termMap[month] || termMap[6];
+      const testNumber = (grade - 1) * 4 + t.idx;
+      const hp = 155 + testNumber * 52 + (grade - 1) * 35;
+
+      const svg = `
+        <svg viewBox="0 0 120 120" class="w-full h-full">
+          <polygon points="30,38 20,12 46,28" fill="${t.horn}"/>
+          <polygon points="90,38 100,12 74,28" fill="${t.horn}"/>
+          <path d="M22 75 Q20 26 60 26 Q100 26 98 75 Q102 102 60 102 Q18 102 22 75 Z" fill="${t.color}" stroke="#FFFFFF" stroke-width="3"/>
+          <rect x="44" y="34" width="32" height="14" rx="4" fill="#FFFFFF" opacity="0.9"/>
+          <text x="60" y="44" font-size="9" font-weight="900" fill="#1E293B" text-anchor="middle">100点?</text>
+          <circle cx="43" cy="64" r="9" fill="#FFFFFF"/>
+          <circle cx="45" cy="64" r="4.5" fill="#0F172A"/>
+          <circle cx="77" cy="64" r="9" fill="#FFFFFF"/>
+          <circle cx="75" cy="64" r="4.5" fill="#0F172A"/>
+          <path d="M40 82 L47 88 L54 82 L60 88 L66 82 L73 88 L80 82" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+
       return {
-        name: `${names[step % names.length]}（${grade}年${month}月）`,
-        icon: icons[step % icons.length],
-        hp
+        title: `小学${grade}年生 ${t.label}`,
+        name: t.name,
+        hp: hp,
+        svg: svg
       };
     }
 
-    function clearDiceTimers() {
-      if (diceIntervalId !== null) {
-        clearInterval(diceIntervalId);
-        diceIntervalId = null;
+    // ==========================================
+    // 4. タイトル画面＆主人公選択・ゲーム開始処理
+    // ==========================================
+    function selectCharacter(charId) {
+      playSound('tap');
+      tempSelectedChar = charId;
+
+      const btnEnako = document.getElementById('btn-char-enako');
+      const btnRyoto = document.getElementById('btn-char-ryoto');
+
+      btnEnako.classList.remove('ring-4', 'ring-pink-400', 'bg-pink-50');
+      btnRyoto.classList.remove('ring-4', 'ring-sky-400', 'bg-sky-50');
+
+      if (charId === 'enako') {
+        btnEnako.classList.add('ring-4', 'ring-pink-400', 'bg-pink-50');
+      } else {
+        btnRyoto.classList.add('ring-4', 'ring-sky-400', 'bg-sky-50');
       }
-      if (diceTimeoutId !== null) {
-        clearTimeout(diceTimeoutId);
-        diceTimeoutId = null;
+
+      const startBtn = document.getElementById('btn-start-game');
+      startBtn.disabled = false;
+      startBtn.textContent = '🚀 ゲームスタート！';
+      startBtn.className = 'btn-pop w-full py-4 rounded-2xl font-black text-xl text-white bg-gradient-to-r from-amber-400 to-orange-500 shadow-[0_5px_0_#C2410C] transition';
+    }
+
+    function startNewGame() {
+      if (!tempSelectedChar) return;
+      playSound('win');
+
+      gameState = {
+        started: true,
+        character: tempSelectedChar,
+        grade: 1,
+        month: 4,
+        study: 100,
+        stamina: 100,
+        maxStamina: 100,
+        nextMonthStaminaBonus: 0,
+        pendingTest: false,
+        boostClearCount: 0,
+        soundEnabled: gameState.soundEnabled
+      };
+
+      saveGame();
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('stage-message').textContent = '入学おめでとう！今月は何をしてすごそうかな？';
+      updateAllUI();
+      switchTab('action');
+    }
+
+    // ==========================================
+    // 5. 画面ナビゲーション＆UI更新
+    // ==========================================
+    function switchTab(tabName) {
+      playSound('tap');
+      const tabs = ['action', 'boost', 'settings'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          nav.className = 'flex-1 flex flex-col items-center py-1.5 rounded-2xl bg-amber-100 text-amber-700 font-black transition';
+        } else {
+          sec.classList.add('hidden');
+          nav.className = 'flex-1 flex flex-col items-center py-1.5 rounded-2xl text-stone-400 font-bold hover:bg-stone-50 transition';
+        }
+      });
+
+      if (tabName === 'boost') {
+        generateMathQuestion();
+      } else if (tabName === 'settings') {
+        document.getElementById('backup-export-input').value = createBackupCode();
+        document.getElementById('copy-status-msg').textContent = '';
+        document.getElementById('import-status-msg').textContent = '';
       }
     }
 
-    function resetDiceButtonFresh() {
-      const oldBtn = document.getElementById("diceBtn");
-      const freshBtn = oldBtn.cloneNode(true);
-      freshBtn.textContent = "？";
-      freshBtn.className = "dice-btn";
-      freshBtn.disabled = false;
-      oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
+    function getMonthsUntilNextTest(month) {
+      const order = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
+      const testMonths = [6, 9, 12, 3];
+      const idx = order.indexOf(month);
+      for (let i = 0; i < order.length; i++) {
+        if (testMonths.includes(order[(idx + i) % 12])) {
+          return i;
+        }
+      }
+      return 0;
+    }
 
-      const sessionAtOpen = rollSessionId;
-      freshBtn.addEventListener("click", () => {
-        handleDiceTap(sessionAtOpen);
+    function updateAllUI() {
+      if (!gameState.started || !gameState.character) return;
+
+      document.getElementById('screen-start').classList.add('hidden');
+
+      const charName = gameState.character === 'enako' ? '江奈子' : '涼斗';
+      const avatarSVG = getCharacterSVG(gameState.character);
+
+      document.getElementById('header-grade-month').textContent = `小学${gameState.grade}年生 ${gameState.month}月`;
+      document.getElementById('header-avatar').innerHTML = avatarSVG;
+      document.getElementById('header-char-name').textContent = charName;
+      document.getElementById('header-study').textContent = gameState.study;
+      document.getElementById('header-stamina').textContent = gameState.stamina;
+      document.getElementById('header-max-stamina').textContent = gameState.maxStamina;
+
+      const pct = Math.min(100, Math.max(0, (gameState.stamina / gameState.maxStamina) * 100));
+      const bar = document.getElementById('header-stamina-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${pct <= 25 ? 'bg-rose-400' : 'bg-emerald-400'}`;
+
+      const remain = getMonthsUntilNextTest(gameState.month);
+      document.getElementById('header-next-test').textContent = remain === 0 ? '今月テスト！' : `テストまであと${remain}ヶ月`;
+
+      document.getElementById('stage-avatar').innerHTML = avatarSVG;
+
+      const stretchBadge = document.getElementById('stretch-bonus-badge');
+      if (gameState.nextMonthStaminaBonus > 0) {
+        stretchBadge.textContent = `🧘 翌月体力 +${gameState.nextMonthStaminaBonus} 予約中！`;
+        stretchBadge.classList.remove('hidden');
+      } else {
+        stretchBadge.classList.add('hidden');
+      }
+
+      const testMonths = [6, 9, 12, 3];
+      const warningBanner = document.getElementById('test-warning-banner');
+      if (testMonths.includes(gameState.month) && !gameState.pendingTest) {
+        warningBanner.classList.remove('hidden');
+      } else {
+        warningBanner.classList.add('hidden');
+      }
+
+      const proceedArea = document.getElementById('proceed-test-area');
+      const actionGrid = document.getElementById('action-buttons-grid');
+      if (gameState.pendingTest) {
+        proceedArea.classList.remove('hidden');
+        actionGrid.classList.add('hidden');
+      } else {
+        proceedArea.classList.add('hidden');
+        actionGrid.classList.remove('hidden');
+      }
+
+      document.getElementById('stat-name').textContent = charName;
+      document.getElementById('stat-boost-count').textContent = gameState.boostClearCount;
+      document.getElementById('backup-export-input').value = createBackupCode();
+    }
+
+    // ==========================================
+    // 6. 行動選択処理 (体力消費＆体力0で翌月進行)
+    // ==========================================
+    function showPopupText(text, colorClass) {
+      const container = document.getElementById('popup-container');
+      const el = document.createElement('div');
+      el.className = `animate-popup font-black text-2xl drop-shadow-[0_2px_2px_rgba(255,255,255,1)] ${colorClass}`;
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 1350);
+    }
+
+    function doAction(type) {
+      if (gameState.pendingTest) {
+        openTestModal();
+        return;
+      }
+
+      const actions = {
+        self:     { name: '自学',       rate: 0.95, studyGain: 10, staminaCost: 10, nextStretch: 0 },
+        textbook: { name: '教材',       rate: 0.90, studyGain: 20, staminaCost: 20, nextStretch: 0 },
+        cram:     { name: '塾',         rate: 0.85, studyGain: 30, staminaCost: 30, nextStretch: 0 },
+        stretch:  { name: 'ストレッチ', rate: 1.00, studyGain: 0,  staminaCost: 10, nextStretch: 10 }
+      };
+
+      const act = actions[type];
+      const isSuccess = Math.random() < act.rate;
+      const stageAvatar = document.getElementById('stage-avatar');
+      const msgEl = document.getElementById('stage-message');
+
+      gameState.stamina = Math.max(0, gameState.stamina - act.staminaCost);
+
+      if (isSuccess) {
+        playSound('success');
+        if (act.studyGain > 0) {
+          gameState.study += act.studyGain;
+          showPopupText(`大成功！学力 +${act.studyGain}`, 'text-amber-500');
+          msgEl.textContent = `「${act.name}」が大成功！学力が ${act.studyGain} あがったよ！（残り体力 ${gameState.stamina}）`;
+        } else {
+          gameState.nextMonthStaminaBonus += act.nextStretch;
+          showPopupText(`リフレッシュ！翌月体力 +10`, 'text-emerald-500');
+          msgEl.textContent = `ストレッチ成功！来月の体力が合計 +${gameState.nextMonthStaminaBonus} ふえるよ！（残り体力 ${gameState.stamina}）`;
+        }
+      } else {
+        playSound('fail');
+        stageAvatar.classList.remove('animate-float');
+        stageAvatar.classList.add('animate-shake');
+        setTimeout(() => {
+          stageAvatar.classList.remove('animate-shake');
+          stageAvatar.classList.add('animate-float');
+        }, 450);
+
+        showPopupText(`おっと、失敗…`, 'text-sky-600');
+        msgEl.textContent = `「${act.name}」はちょっと集中できなかった…（残り体力 ${gameState.stamina}）`;
+      }
+
+      if (gameState.stamina <= 0) {
+        finishCurrentMonth();
+      } else {
+        saveGame();
+        updateAllUI();
+      }
+    }
+
+    function restToNextMonth() {
+      if (gameState.pendingTest) {
+        openTestModal();
+        return;
+      }
+      playSound('tap');
+      document.getElementById('stage-message').textContent = 'ゆっくり休んで今月はおしまい！';
+      finishCurrentMonth();
+    }
+
+    function finishCurrentMonth() {
+      const testMonths = [6, 9, 12, 3];
+      if (testMonths.includes(gameState.month)) {
+        gameState.pendingTest = true;
+        saveGame();
+        updateAllUI();
+      } else {
+        advanceMonth(gameState.nextMonthStaminaBonus);
+      }
+    }
+
+    function advanceMonth(nextStretchBonus = 0) {
+      const order = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
+      const idx = order.indexOf(gameState.month);
+
+      if (idx === 11) {
+        if (gameState.grade >= 6) {
+          showEndingScreen();
+          return;
+        }
+        gameState.grade += 1;
+        gameState.month = 4;
+        gameState.maxStamina = 100 + (gameState.grade - 1) * 20;
+        document.getElementById('stage-message').textContent = `🎉 小学${gameState.grade}年生に進級！最大体力が20アップしたよ！`;
+      } else {
+        gameState.month = order[idx + 1];
+      }
+
+      gameState.stamina = gameState.maxStamina + nextStretchBonus;
+      gameState.nextMonthStaminaBonus = 0;
+
+      saveGame();
+      updateAllUI();
+    }
+
+    // ==========================================
+    // 7. 定期テスト モンスターバトル処理
+    // ==========================================
+    let currentMonster = null;
+    let dicePhase = 'idle'; // 'idle' | 'rolling' | 'done'
+    let rollSessionId = 0;
+    let activeDiceInterval = null;
+    let activeDiceTimeout = null;
+    let isDiceRolling = false;
+    let hasDiceRolled = false;
+    let diceLocked = false;
+
+    function clearDiceTimers() {
+      if (activeDiceInterval !== null) {
+        clearInterval(activeDiceInterval);
+        activeDiceInterval = null;
+      }
+      if (activeDiceTimeout !== null) {
+        clearTimeout(activeDiceTimeout);
+        activeDiceTimeout = null;
+      }
+    }
+
+    function refreshDiceButtonNode(sessionId) {
+      const diceArea = document.getElementById('dice-area');
+      const oldBtn = document.getElementById('btn-roll-dice');
+      if (!diceArea || !oldBtn) return null;
+
+      const freshBtn = document.createElement('button');
+      freshBtn.type = 'button';
+      freshBtn.id = 'btn-roll-dice';
+      freshBtn.className = 'btn-pop w-24 h-24 bg-white rounded-3xl border-4 border-amber-400 shadow-[0_6px_0_#D97706] flex items-center justify-center text-slate-800 mb-2';
+      freshBtn.disabled = false;
+      freshBtn.style.pointerEvents = 'auto';
+
+      const faceDiv = document.createElement('div');
+      faceDiv.id = 'dice-face';
+      faceDiv.className = 'w-16 h-16 flex items-center justify-center';
+      faceDiv.innerHTML = getDiceSVG('?');
+      freshBtn.appendChild(faceDiv);
+
+      freshBtn.addEventListener('click', () => {
+        rollTestDice(sessionId);
       });
+
+      oldBtn.replaceWith(freshBtn);
+      return freshBtn;
     }
 
     function openTestBattle() {
-      if (!state) return;
-      clearDiceTimers();
+      openTestModal();
+    }
+
+    function openTestModal() {
+      playSound('tap');
+      const modal = document.getElementById('modal-test');
+      modal.classList.remove('hidden');
+
+      currentMonster = getTestMonsterInfo(gameState.grade, gameState.month);
+
+      document.getElementById('test-title').textContent = currentMonster.title;
+      document.getElementById('monster-name').textContent = currentMonster.name;
+      document.getElementById('monster-hp').textContent = currentMonster.hp;
+      const monsterSvg = document.getElementById('monster-svg-container');
+      monsterSvg.innerHTML = currentMonster.svg;
+      monsterSvg.classList.remove('animate-shake');
+      monsterSvg.style.animation = '';
+      document.getElementById('battle-my-study').textContent = gameState.study;
+
+      resetBattleUI();
+    }
+
+    function resetBattleUI() {
       rollSessionId += 1;
-      dicePhase = "idle";
-      battleWon = false;
-
-      const info = getTestMonsterInfo(state.grade, state.month);
-      battleMonsterMaxHp = info.hp;
-      battleMonsterHp = info.hp;
-
-      document.getElementById("monsterName").textContent = info.name;
-      document.getElementById("monsterArt").textContent = info.icon;
-      updateMonsterHpUi();
-
-      document.getElementById("diceHint").textContent = "サイコロをタップして振ろう！";
-      document.getElementById("battleLog").textContent = `自分の学力：${state.academic}（攻撃力＝学力＋サイコロの出目）`;
-      document.getElementById("battleNextBtn").classList.add("hidden");
-      document.getElementById("battleRetryBoostBtn").classList.add("hidden");
-
-      resetDiceButtonFresh();
-
-      const modal = document.getElementById("battleModal");
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-    }
-
-    function closeBattleModal() {
-      clearDiceTimers();
-      const modal = document.getElementById("battleModal");
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
-    }
-
-    function updateMonsterHpUi() {
-      const hp = Math.max(0, battleMonsterHp);
-      document.getElementById("monsterHpText").textContent = `HP ${hp} / ${battleMonsterMaxHp}`;
-      const pct = Math.max(0, Math.min(100, (hp / battleMonsterMaxHp) * 100));
-      document.getElementById("monsterHpBar").style.width = `${pct}%`;
-    }
-
-    function handleDiceTap(sessionAtTap) {
-      if (sessionAtTap !== rollSessionId) return;
-      if (dicePhase !== "idle") return;
-
-      dicePhase = "rolling";
+      const sessionId = rollSessionId;
       clearDiceTimers();
 
-      const diceBtn = document.getElementById("diceBtn");
-      diceBtn.disabled = true;
-      diceBtn.classList.add("rolling");
-      document.getElementById("diceHint").textContent = "回転中…";
+      dicePhase = 'idle';
+      isDiceRolling = false;
+      hasDiceRolled = false;
+      diceLocked = false;
 
-      let lastShown = 0;
-      diceIntervalId = setInterval(() => {
-        if (sessionAtTap !== rollSessionId) return;
-        let nextVal = Math.floor(Math.random() * 6) + 1;
-        if (nextVal === lastShown) nextVal = (nextVal % 6) + 1;
-        lastShown = nextVal;
-        diceBtn.textContent = String(nextVal);
+      const diceArea = document.getElementById('dice-area');
+      const diceHint = document.getElementById('dice-hint');
+      const winActions = document.getElementById('test-win-actions');
+      const loseActions = document.getElementById('test-lose-actions');
+
+      winActions.classList.add('hidden');
+      loseActions.classList.add('hidden');
+      diceArea.classList.remove('hidden');
+
+      const rollBtn = refreshDiceButtonNode(sessionId);
+      if (rollBtn) {
+        rollBtn.disabled = false;
+        rollBtn.style.pointerEvents = 'auto';
+      }
+
+      if (diceHint) {
+        diceHint.textContent = '👆 サイコロをタップして攻撃！';
+      }
+
+      document.getElementById('battle-log-text').innerHTML = `
+        タップしてサイコロをふろう！<br>
+        こうげき力：あなたの学力（<span class="text-sky-300 font-black">${gameState.study}</span>）＋ サイコロの出目！
+      `;
+    }
+
+    function rollTestDice(expectedSessionId = rollSessionId) {
+      if (expectedSessionId !== rollSessionId) return;
+      if (dicePhase !== 'idle' || isDiceRolling || hasDiceRolled || diceLocked) return;
+
+      const sessionId = rollSessionId;
+      clearDiceTimers();
+
+      dicePhase = 'rolling';
+      isDiceRolling = true;
+      diceLocked = true;
+
+      const rollBtn = document.getElementById('btn-roll-dice');
+      const diceFace = document.getElementById('dice-face');
+      const diceHint = document.getElementById('dice-hint');
+
+      if (rollBtn) {
+        rollBtn.disabled = true;
+        rollBtn.style.pointerEvents = 'none';
+        rollBtn.classList.remove('animate-dice-throw');
+        void rollBtn.offsetWidth;
+        rollBtn.classList.add('animate-dice-throw');
+      }
+      if (diceFace) {
+        diceFace.classList.remove('animate-dice');
+        void diceFace.offsetWidth;
+        diceFace.classList.add('animate-dice');
+      }
+      if (diceHint) {
+        diceHint.textContent = '🎲 サイコロをふり中…';
+      }
+
+      let lastTemp = 0;
+      activeDiceInterval = setInterval(() => {
+        if (sessionId !== rollSessionId || dicePhase !== 'rolling') {
+          clearDiceTimers();
+          return;
+        }
+        playSound('dice');
+        let nextTemp = Math.floor(Math.random() * 6) + 1;
+        if (nextTemp === lastTemp) nextTemp = (nextTemp % 6) + 1;
+        lastTemp = nextTemp;
+        const currentFace = document.getElementById('dice-face');
+        if (currentFace) {
+          currentFace.innerHTML = getDiceSVG(nextTemp);
+        }
       }, 85);
 
-      diceTimeoutId = setTimeout(() => {
+      activeDiceTimeout = setTimeout(() => {
+        if (sessionId !== rollSessionId || dicePhase !== 'rolling') return;
         clearDiceTimers();
-        if (sessionAtTap !== rollSessionId) return;
 
-        // 毎回 1〜6 を乱数抽選（固定値なし）
-        const finalRoll = Math.floor(Math.random() * 6) + 1;
-        diceBtn.classList.remove("rolling");
-        diceBtn.textContent = String(finalRoll);
-        dicePhase = "done";
+        const currentBtn = document.getElementById('btn-roll-dice');
+        const currentFace = document.getElementById('dice-face');
+        if (currentFace) currentFace.classList.remove('animate-dice');
+        if (currentBtn) currentBtn.classList.remove('animate-dice-throw');
 
-        const damage = state.academic + finalRoll;
-        battleMonsterHp -= damage;
-        updateMonsterHpUi();
-
-        if (battleMonsterHp <= 0) {
-          battleWon = true;
-          document.getElementById("diceHint").textContent = `出目 ${finalRoll}！合格！`;
-          document.getElementById("battleLog").textContent =
-            `サイコロは ${finalRoll}！合計 ${damage} ダメージでテスト合格！`;
-          document.getElementById("battleNextBtn").classList.remove("hidden");
-          document.getElementById("battleRetryBoostBtn").classList.add("hidden");
-        } else {
-          battleWon = false;
-          document.getElementById("diceHint").textContent = `出目 ${finalRoll}！あと ${battleMonsterHp} HP`;
-          document.getElementById("battleLog").textContent =
-            `サイコロは ${finalRoll}！合計 ${damage} ダメージを与えたが、あと ${battleMonsterHp} HP残っている！`;
-          document.getElementById("battleNextBtn").classList.add("hidden");
-          document.getElementById("battleRetryBoostBtn").classList.remove("hidden");
-        }
-      }, 920);
+        finalizeDiceRoll(sessionId);
+      }, 950);
     }
 
-    function completeTestBattle() {
-      if (!battleWon) return;
-      closeBattleModal();
-      advanceToNextMonth(`小学${state.grade}年${state.month}月のテストに合格！`);
+    function finalizeDiceRoll(sessionId) {
+      if (sessionId !== rollSessionId || dicePhase !== 'rolling') return;
+
+      const diceValue = Math.floor(Math.random() * 6) + 1;
+      const currentFace = document.getElementById('dice-face');
+      if (currentFace) {
+        currentFace.innerHTML = getDiceSVG(diceValue);
+      }
+
+      dicePhase = 'done';
+      hasDiceRolled = true;
+      isDiceRolling = false;
+
+      const totalAttack = gameState.study + diceValue;
+      const isWin = totalAttack >= currentMonster.hp;
+
+      document.getElementById('dice-area').classList.add('hidden');
+
+      if (isWin) {
+        playSound('win');
+        document.getElementById('monster-svg-container').classList.add('animate-shake');
+        document.getElementById('battle-log-text').innerHTML = `
+          サイコロの出目は <span class="text-amber-300 text-lg font-black">${diceValue}</span>！<br>
+          こうげき力 <span class="text-emerald-300 text-lg font-black">${totalAttack}</span>（学力${gameState.study}＋出目${diceValue}）で撃破！<br>
+          <span class="text-amber-300 font-black">✨ テスト合格おめでとう！ ✨</span>
+        `;
+        document.getElementById('test-win-actions').classList.remove('hidden');
+      } else {
+        playSound('fail');
+        const diff = currentMonster.hp - totalAttack;
+        document.getElementById('battle-log-text').innerHTML = `
+          サイコロの出目は <span class="text-amber-300 font-black">${diceValue}</span>（合計 <span class="text-rose-300 font-black">${totalAttack}</span>）<br>
+          合格ラインまであと <span class="text-amber-300 font-black">${diff}</span> たりない！<br>
+          不合格…お勉強ブーストで鍛え直そう！
+        `;
+        document.getElementById('test-lose-actions').classList.remove('hidden');
+      }
     }
 
-    function retryWithBoost() {
-      closeBattleModal();
-      switchTab("boost");
+    function retryTest() {
+      playSound('tap');
+      document.getElementById('monster-svg-container').classList.remove('animate-shake');
+      resetBattleUI();
     }
 
-    // お勉強ブースト（算数3問・マイナスなし・余りなし・クリアで学力+1）
+    function goBoostFromTest() {
+      playSound('tap');
+      rollSessionId += 1;
+      clearDiceTimers();
+      dicePhase = 'idle';
+      document.getElementById('modal-test').classList.add('hidden');
+      switchTab('boost');
+    }
+
+    function finishTestSuccess() {
+      playSound('tap');
+      rollSessionId += 1;
+      clearDiceTimers();
+      dicePhase = 'idle';
+      document.getElementById('modal-test').classList.add('hidden');
+      document.getElementById('monster-svg-container').classList.remove('animate-shake');
+      gameState.pendingTest = false;
+      advanceMonth(gameState.nextMonthStaminaBonus);
+    }
+
+    // ==========================================
+    // 8. 卒業エンディング演出 (6年生3月クリア時)
+    // ==========================================
+    function showEndingScreen() {
+      playSound('win');
+      const endingScreen = document.getElementById('screen-ending');
+      endingScreen.classList.remove('hidden');
+
+      const name = gameState.character === 'enako' ? '江奈子' : '涼斗';
+      document.getElementById('ending-subtitle').innerHTML = `${name}、りっぱな<ruby>中学生<rt>ちゅうがくせい</rt></ruby>へ！`;
+      document.getElementById('ending-avatar').innerHTML = getCharacterSVG(gameState.character);
+      document.getElementById('ending-final-study').textContent = gameState.study;
+
+      let rank = 'がんばりや中学生！';
+      if (gameState.study >= 900) rank = '称号：伝説の天才博士！';
+      else if (gameState.study >= 700) rank = '称号：スーパー優等生！';
+      else if (gameState.study >= 550) rank = '称号：きらめく秀才中学生！';
+      document.getElementById('ending-rank').textContent = rank;
+
+      const sakuraContainer = document.getElementById('sakura-container');
+      sakuraContainer.innerHTML = '';
+      for (let i = 0; i < 24; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'sakura-petal text-xl';
+        petal.textContent = '🌸';
+        petal.style.left = `${Math.random() * 100}%`;
+        petal.style.animationDuration = `${3 + Math.random() * 4}s`;
+        petal.style.animationDelay = `${Math.random() * 3}s`;
+        sakuraContainer.appendChild(petal);
+      }
+    }
+
+    // ==========================================
+    // 9. お勉強ブースト (小学生向け算数ミニゲーム)
+    // ==========================================
     function generateMathQuestion() {
-      const types = ["add1", "add2", "sub1", "sub2", "mul1", "div1", "div2"];
-      const t = types[Math.floor(Math.random() * types.length)];
-      let a = 0, b = 0, ans = 0, op = "+";
+      const type = Math.floor(Math.random() * 7);
+      let a = 1, b = 1, ans = 0, text = '';
 
-      if (t === "add1") {
-        a = Math.floor(Math.random() * 9) + 1;
-        b = Math.floor(Math.random() * 9) + 1;
-        ans = a + b; op = "+";
-      } else if (t === "add2") {
-        a = Math.floor(Math.random() * 9) + 1;
-        b = Math.floor(Math.random() * 80) + 10;
-        ans = a + b; op = "+";
-      } else if (t === "sub1") {
-        a = Math.floor(Math.random() * 9) + 1;
-        b = Math.floor(Math.random() * (a + 1));
-        ans = a - b; op = "-";
-      } else if (t === "sub2") {
-        a = Math.floor(Math.random() * 80) + 19;
-        b = Math.floor(Math.random() * 9) + 1;
-        ans = a - b; op = "-";
-      } else if (t === "mul1") {
-        a = Math.floor(Math.random() * 9) + 1;
-        b = Math.floor(Math.random() * 9) + 1;
-        ans = a * b; op = "×";
-      } else if (t === "div1") {
-        b = Math.floor(Math.random() * 8) + 2;
-        ans = Math.floor(Math.random() * Math.floor(9 / b)) + 1;
-        a = b * ans; op = "÷";
-      } else {
-        b = Math.floor(Math.random() * 8) + 2;
-        ans = Math.floor(Math.random() * 9) + 1;
-        a = b * ans;
-        if (a < 10) { ans += 2; a = b * ans; }
-        op = "÷";
-      }
-      return { text: `${a} ${op} ${b} = ?`, ans };
-    }
-
-    function startMathRound() {
-      mathQuestions = [generateMathQuestion(), generateMathQuestion(), generateMathQuestion()];
-      mathIndex = 0;
-      mathCorrect = 0;
-      renderMathQuestion();
-    }
-
-    function renderMathQuestion() {
-      const q = mathQuestions[mathIndex];
-      document.getElementById("mathProgress").textContent = `第 ${mathIndex + 1} / 3 問`;
-      document.getElementById("mathCorrectCount").textContent = `正解: ${mathCorrect}`;
-      document.getElementById("mathQuestion").textContent = q.text;
-      document.getElementById("mathInput").value = "";
-    }
-
-    function pressNum(d) {
-      const inp = document.getElementById("mathInput");
-      if (inp.value.length >= 4) return;
-      inp.value += d;
-    }
-
-    function clearNum() {
-      document.getElementById("mathInput").value = "";
-    }
-
-    function submitMath() {
-      const inp = document.getElementById("mathInput");
-      if (inp.value === "") return;
-      const val = Number(inp.value);
-      const q = mathQuestions[mathIndex];
-      const fb = document.getElementById("mathFeedback");
-
-      if (val === q.ans) {
-        mathCorrect += 1;
-        fb.textContent = "せいかい！";
-      } else {
-        fb.textContent = `ざんねん！答えは ${q.ans} でした。`;
+      switch (type) {
+        case 0:
+          a = Math.floor(Math.random() * 9) + 1;
+          b = Math.floor(Math.random() * 9) + 1;
+          ans = a + b;
+          text = `${a} + ${b} =`;
+          break;
+        case 1:
+          a = Math.floor(Math.random() * 9) + 1;
+          b = Math.floor(Math.random() * 90) + 10;
+          ans = a + b;
+          text = `${a} + ${b} =`;
+          break;
+        case 2:
+          a = Math.floor(Math.random() * 9) + 1;
+          b = Math.floor(Math.random() * (a + 1));
+          ans = a - b;
+          text = `${a} - ${b} =`;
+          break;
+        case 3:
+          a = Math.floor(Math.random() * 90) + 10;
+          b = Math.floor(Math.random() * 9) + 1;
+          ans = a - b;
+          text = `${a} - ${b} =`;
+          break;
+        case 4:
+          a = Math.floor(Math.random() * 9) + 1;
+          b = Math.floor(Math.random() * 9) + 1;
+          ans = a * b;
+          text = `${a} × ${b} =`;
+          break;
+        case 5:
+          b = Math.floor(Math.random() * 8) + 2;
+          ans = Math.floor(Math.random() * Math.floor(9 / b)) + 1;
+          a = b * ans;
+          text = `${a} ÷ ${b} =`;
+          break;
+        case 6:
+          b = Math.floor(Math.random() * 8) + 2;
+          const minAns = Math.ceil(10 / b);
+          const maxAns = Math.floor(81 / b);
+          ans = Math.floor(Math.random() * (maxAns - minAns + 1)) + minAns;
+          a = b * ans;
+          text = `${a} ÷ ${b} =`;
+          break;
       }
 
-      mathIndex += 1;
-      if (mathIndex < 3) {
-        renderMathQuestion();
+      mathState.currentAnswer = ans;
+      mathState.userInput = '';
+      mathState.isLocked = false;
+
+      document.getElementById('boost-progress').textContent = `第 ${mathState.questionCount} / 3 問`;
+      document.getElementById('math-question').textContent = text;
+      document.getElementById('math-answer-box').textContent = '?';
+    }
+
+    function inputMathNum(num) {
+      if (mathState.isLocked) return;
+      playSound('tap');
+      if (mathState.userInput.length >= 3) return;
+      if (mathState.userInput === '0') {
+        mathState.userInput = String(num);
       } else {
-        if (mathCorrect === 3 && state) {
-          state.academic += 1;
-          state.lastLog = `お勉強ブーストクリア！学力 +1（現在 ${state.academic}）`;
-          saveState();
-          renderAll();
-          fb.textContent = "3問ぜんぶ正解！学力が 1 上がったよ！";
+        mathState.userInput += String(num);
+      }
+      document.getElementById('math-answer-box').textContent = mathState.userInput;
+    }
+
+    function clearMathInput() {
+      if (mathState.isLocked) return;
+      playSound('tap');
+      mathState.userInput = '';
+      document.getElementById('math-answer-box').textContent = '?';
+    }
+
+    function submitMathAnswer() {
+      if (mathState.isLocked || mathState.userInput === '') return;
+      mathState.isLocked = true;
+
+      const userVal = parseInt(mathState.userInput, 10);
+      const feedbackEl = document.getElementById('boost-feedback');
+      const iconEl = document.getElementById('boost-feedback-icon');
+      const textEl = document.getElementById('boost-feedback-text');
+
+      feedbackEl.classList.remove('hidden');
+
+      if (userVal === mathState.currentAnswer) {
+        if (mathState.questionCount < 3) {
+          playSound('success');
+          iconEl.textContent = '⭕';
+          textEl.textContent = 'だいせいかい！つぎの問題へ！';
+          mathState.questionCount += 1;
+          setTimeout(() => {
+            feedbackEl.classList.add('hidden');
+            generateMathQuestion();
+          }, 750);
         } else {
-          fb.textContent = `3問終了（正解 ${mathCorrect}/3）。もう1回挑戦してみよう！`;
+          playSound('win');
+          gameState.study += 1;
+          gameState.boostClearCount += 1;
+          saveGame();
+          updateAllUI();
+
+          iconEl.textContent = '🎉';
+          textEl.innerHTML = '3問クリア！<br><span class="text-rose-500 text-xl">学力が +1 あがった！</span>';
+          mathState.questionCount = 1;
+
+          setTimeout(() => {
+            feedbackEl.classList.add('hidden');
+            generateMathQuestion();
+          }, 1300);
         }
-        setTimeout(() => {
-          if (currentTab === "boost") startMathRound();
-        }, 1200);
-      }
-    }
-
-    // 設定・バックアップ
-    function exportBackup() {
-      if (!state) return;
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-      document.getElementById("backupText").value = encoded;
-      document.getElementById("settingsMsg").textContent = "バックアップを作成しました。";
-    }
-
-    function copyBackup() {
-      const ta = document.getElementById("backupText");
-      if (!ta.value) exportBackup();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ta.value).then(() => {
-          document.getElementById("settingsMsg").textContent = "クリップボードにコピーしました。";
-        }).catch(() => {
-          ta.select();
-          document.execCommand("copy");
-          document.getElementById("settingsMsg").textContent = "コピーしました。";
-        });
       } else {
-        ta.select();
-        document.execCommand("copy");
-        document.getElementById("settingsMsg").textContent = "コピーしました。";
+        playSound('fail');
+        iconEl.textContent = '❌';
+        textEl.textContent = `おしい！こたえは「${mathState.currentAnswer}」だよ`;
+        setTimeout(() => {
+          feedbackEl.classList.add('hidden');
+          mathState.userInput = '';
+          document.getElementById('math-answer-box').textContent = '?';
+          mathState.isLocked = false;
+        }, 1100);
       }
     }
 
-    function importBackup() {
-      const raw = document.getElementById("backupText").value.trim();
-      if (!raw) return;
+    // ==========================================
+    // 10. セーブ・バックアップ（ふっかつのじゅもん）機能
+    // ==========================================
+    function saveGame() {
       try {
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        if (!parsed || typeof parsed.academic !== "number") throw new Error("invalid");
-        state = parsed;
-        saveState();
-        document.getElementById("startScreen").classList.add("hidden");
-        document.getElementById("gameContainer").classList.remove("hidden");
-        switchTab("action");
-        renderAll();
-        document.getElementById("settingsMsg").textContent = "セーブデータを復元しました。";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+      } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.started && parsed.character) {
+            gameState = { ...gameState, ...parsed };
+            document.getElementById('btn-sound').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+            updateAllUI();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function createBackupCode() {
+      try {
+        const payload = {
+          c: gameState.character,
+          g: gameState.grade,
+          m: gameState.month,
+          s: gameState.study,
+          st: gameState.stamina,
+          mst: gameState.maxStamina,
+          nb: gameState.nextMonthStaminaBonus,
+          pt: gameState.pendingTest ? 1 : 0,
+          bc: gameState.boostClearCount
+        };
+        const jsonStr = JSON.stringify(payload);
+        return btoa(encodeURIComponent(jsonStr));
       } catch (e) {
-        document.getElementById("settingsMsg").textContent = "復元できませんでした。文字列を確認してください。";
+        return '';
       }
     }
 
-    function resetGameData() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      state = null;
-      backToTitle();
+    function copyBackupCode() {
+      playSound('tap');
+      const input = document.getElementById('backup-export-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        document.getElementById('copy-status-msg').textContent = '✅ じゅもんをコピーしました！';
+      } catch (e) {
+        document.getElementById('copy-status-msg').textContent = '⚠️ 長押ししてコピーしてね';
+      }
     }
 
-    // 初期描画
-    document.getElementById("previewFemale").innerHTML = renderAvatarSvg("female", 64);
-    document.getElementById("previewMale").innerHTML = renderAvatarSvg("male", 64);
+    function importBackupCode() {
+      playSound('tap');
+      const code = document.getElementById('backup-import-input').value.trim();
+      const msgEl = document.getElementById('import-status-msg');
+      if (!code) {
+        msgEl.className = 'text-xs font-extrabold mt-1 text-center text-rose-500';
+        msgEl.textContent = 'じゅもんを入力してね！';
+        return;
+      }
+
+      try {
+        const jsonStr = decodeURIComponent(atob(code));
+        const p = JSON.parse(jsonStr);
+        if (!p || (p.c !== 'enako' && p.c !== 'ryoto')) {
+          throw new Error('invalid');
+        }
+
+        gameState.started = true;
+        gameState.character = p.c;
+        gameState.grade = Number(p.g) || 1;
+        gameState.month = Number(p.m) || 4;
+        gameState.study = Number(p.s) || 100;
+        gameState.stamina = Number(p.st) || 100;
+        gameState.maxStamina = Number(p.mst) || 100;
+        gameState.nextMonthStaminaBonus = Number(p.nb) || 0;
+        gameState.pendingTest = Boolean(p.pt);
+        gameState.boostClearCount = Number(p.bc) || 0;
+
+        saveGame();
+        updateAllUI();
+        playSound('win');
+
+        msgEl.className = 'text-xs font-extrabold mt-1 text-center text-emerald-600';
+        msgEl.textContent = '🎉 データを復元しました！';
+        document.getElementById('backup-import-input').value = '';
+        setTimeout(() => switchTab('action'), 900);
+      } catch (e) {
+        playSound('fail');
+        msgEl.className = 'text-xs font-extrabold mt-1 text-center text-rose-500';
+        msgEl.textContent = '❌ じゅもんがちがうみたい…確認してね！';
+      }
+    }
+
+    function openRestoreFromStart() {
+      playSound('tap');
+      gameState.started = true;
+      gameState.character = 'enako';
+      document.getElementById('screen-start').classList.add('hidden');
+      updateAllUI();
+      switchTab('settings');
+    }
+
+    // ==========================================
+    // 11. カスタムダイアログ & リセット処理
+    // ==========================================
+    function openResetConfirm() {
+      playSound('tap');
+      const dialog = document.getElementById('custom-dialog');
+      document.getElementById('dialog-icon').textContent = '⚠️';
+      document.getElementById('dialog-title').textContent = '最初からやり直す？';
+      document.getElementById('dialog-message').textContent = '今までの学力や学年のきろくがきえて、1年生からやり直しになります。よろしいですか？';
+
+      const btnArea = document.getElementById('dialog-buttons');
+      btnArea.innerHTML = `
+        <button type="button" onclick="closeCustomDialog()" class="flex-1 py-2.5 rounded-xl bg-stone-200 font-black text-xs text-stone-700">やめる</button>
+        <button type="button" onclick="resetGameCompletely()" class="flex-1 py-2.5 rounded-xl bg-rose-500 font-black text-xs text-white">けしてやり直す</button>
+      `;
+      dialog.classList.remove('hidden');
+    }
+
+    function closeCustomDialog() {
+      playSound('tap');
+      document.getElementById('custom-dialog').classList.add('hidden');
+    }
+
+    function resetGameCompletely() {
+      playSound('tap');
+      closeCustomDialog();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      gameState = {
+        started: false,
+        character: null,
+        grade: 1,
+        month: 4,
+        study: 100,
+        stamina: 100,
+        maxStamina: 100,
+        nextMonthStaminaBonus: 0,
+        pendingTest: false,
+        boostClearCount: 0,
+        soundEnabled: gameState.soundEnabled
+      };
+      tempSelectedChar = null;
+      document.getElementById('btn-char-enako').classList.remove('ring-4', 'ring-pink-400', 'bg-pink-50');
+      document.getElementById('btn-char-ryoto').classList.remove('ring-4', 'ring-sky-400', 'bg-sky-50');
+      const startBtn = document.getElementById('btn-start-game');
+      startBtn.disabled = true;
+      startBtn.textContent = '主人公をえらんでね';
+      startBtn.className = 'btn-pop w-full py-4 rounded-2xl font-black text-xl text-white bg-stone-300 shadow-[0_5px_0_#A8A29E] disabled:opacity-60 transition';
+
+      document.getElementById('screen-ending').classList.add('hidden');
+      document.getElementById('modal-test').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 12. 初期化処理
+    // ==========================================
+    function initApp() {
+      document.getElementById('avatar-preview-enako').innerHTML = getCharacterSVG('enako');
+      document.getElementById('avatar-preview-ryoto').innerHTML = getCharacterSVG('ryoto');
+      loadGame();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
