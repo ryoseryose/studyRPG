@@ -336,12 +336,9 @@
       <!-- ===== タブ2: お勉強ブースト画面 (算数ミニゲーム) ===== -->
       <section id="tab-boost" class="hidden flex-1 flex flex-col justify-between space-y-2">
         <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 text-center">
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center justify-center mb-1">
             <span class="bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">
               算数トレーニング
-            </span>
-            <span id="boost-progress" class="text-xs font-black text-indigo-700">
-              第 1 / 3 問
             </span>
           </div>
           <p class="text-[11px] font-bold text-indigo-800">
@@ -1197,7 +1194,6 @@
       mathState.userInput = '';
       mathState.isLocked = false;
 
-      document.getElementById('boost-progress').textContent = `第 ${mathState.questionCount} / 3 問`;
       document.getElementById('math-question').textContent = text;
       document.getElementById('math-answer-box').textContent = '?';
     }
