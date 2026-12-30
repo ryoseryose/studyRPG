@@ -32,7 +32,7 @@
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
-    button, [role="button"], .btn-pop, #btn-roll-dice {
+    button, [role="button"], .btn-pop {
       touch-action: manipulation;
       -webkit-user-select: none;
       user-select: none;
@@ -70,28 +70,6 @@
     }
     .animate-shake {
       animation: shake 0.4s ease-in-out;
-    }
-
-    @keyframes diceRoll {
-      0% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(90deg) scale(1.15); }
-      50% { transform: rotate(180deg) scale(0.95); }
-      75% { transform: rotate(270deg) scale(1.15); }
-      100% { transform: rotate(360deg) scale(1); }
-    }
-    .animate-dice {
-      animation: diceRoll 0.25s linear infinite;
-    }
-
-    @keyframes diceThrow {
-      0% { transform: translateY(0) rotate(0deg) scale(1); }
-      30% { transform: translateY(-22px) rotate(-18deg) scale(1.18); }
-      60% { transform: translateY(6px) rotate(14deg) scale(0.94); }
-      85% { transform: translateY(-8px) rotate(-8deg) scale(1.06); }
-      100% { transform: translateY(0) rotate(0deg) scale(1); }
-    }
-    .animate-dice-throw {
-      animation: diceThrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes popUpFade {
@@ -504,22 +482,17 @@
         <!-- バトルログ・計算結果表示 -->
         <div id="battle-log-box" class="w-full bg-slate-950/80 rounded-2xl p-3 text-center border border-slate-700 min-h-[76px] flex flex-col justify-center">
           <p id="battle-log-text" class="text-xs sm:text-sm font-bold text-slate-200 leading-relaxed">
-            サイコロをタップしてふろう！<br>
-            あなたの学力：<span id="battle-my-study" class="text-sky-300 font-black">100</span> ＋ サイコロボーナス！
+            あなたの学力：<span id="battle-my-study" class="text-sky-300 font-black">100</span> でテストに挑もう！
           </p>
         </div>
       </div>
 
-      <!-- サイコロ＆アクションエリア -->
+      <!-- アクションエリア -->
       <div class="flex flex-col items-center mb-2">
-        <!-- タップできるサイコロ -->
-        <div id="dice-area" class="flex flex-col items-center">
-          <button type="button" id="btn-roll-dice" class="btn-pop w-24 h-24 bg-white rounded-3xl border-4 border-amber-400 shadow-[0_6px_0_#D97706] flex items-center justify-center text-slate-800 mb-2">
-            <div id="dice-face" class="w-16 h-16 flex items-center justify-center"></div>
+        <div id="test-challenge-actions" class="w-full space-y-2">
+          <button type="button" onclick="challengeTest()" class="btn-pop w-full py-3.5 rounded-2xl bg-amber-400 font-black text-lg text-slate-900 shadow-[0_4px_0_#B45309]">
+            ⚔️ テストを受ける
           </button>
-          <span id="dice-hint" class="text-xs font-extrabold text-amber-300 animate-bounce">
-            👆 サイコロをタップして攻撃！
-          </span>
         </div>
 
         <!-- 合格時ボタン -->
@@ -532,7 +505,7 @@
         <!-- 不合格時（救済）ボタン -->
         <div id="test-lose-actions" class="hidden w-full space-y-2">
           <button type="button" onclick="retryTest()" class="btn-pop w-full py-3 rounded-2xl bg-amber-400 font-black text-base text-slate-900 shadow-[0_4px_0_#B45309]">
-            🎲 もういちどテストに挑む（サイコロをふる）
+            🔄 もういちどテストに挑む
           </button>
           <button type="button" onclick="goBoostFromTest()" class="btn-pop w-full py-3 rounded-2xl bg-indigo-500 font-black text-sm text-white shadow-[0_4px_0_#3730A3]">
             ✏️ お勉強ブーストへ行く（学力を上げる）
@@ -690,8 +663,6 @@
           synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
         } else if (type === 'fail') {
           synth.triggerAttackRelease(['E4', 'Eb4'], '8n', now);
-        } else if (type === 'dice') {
-          synth.triggerAttackRelease('G5', '64n', now);
         } else if (type === 'win') {
           synth.triggerAttackRelease('C5', '16n', now);
           synth.triggerAttackRelease('E5', '16n', now + 0.1);
@@ -709,7 +680,7 @@
     }
 
     // ==========================================
-    // 3. SVGイラスト生成 (江奈子・涼斗・サイコロ・モンスター)
+    // 3. SVGイラスト生成 (江奈子・涼斗・モンスター)
     // ==========================================
     function getCharacterSVG(type) {
       if (type === 'enako') {
@@ -753,28 +724,6 @@
           </svg>
         `;
       }
-    }
-
-    function getDiceSVG(val) {
-      if (val === '?') {
-        return `
-          <svg viewBox="0 0 64 64" class="w-full h-full">
-            <text x="32" y="45" font-size="38" font-weight="900" fill="#F59E0B" text-anchor="middle">?</text>
-          </svg>
-        `;
-      }
-      const dots = {
-        1: [[32, 32, 7, '#EF4444']],
-        2: [[18, 18, 5.5, '#1E293B'], [46, 46, 5.5, '#1E293B']],
-        3: [[16, 16, 5, '#1E293B'], [32, 32, 5, '#1E293B'], [48, 48, 5, '#1E293B']],
-        4: [[18, 18, 5.5, '#EF4444'], [46, 18, 5.5, '#EF4444'], [18, 46, 5.5, '#EF4444'], [46, 46, 5.5, '#EF4444']],
-        5: [[16, 16, 5, '#1E293B'], [48, 16, 5, '#1E293B'], [32, 32, 5, '#1E293B'], [16, 48, 5, '#1E293B'], [48, 48, 5, '#1E293B']],
-        6: [[18, 15, 4.8, '#1E293B'], [46, 15, 4.8, '#1E293B'], [18, 32, 4.8, '#1E293B'], [46, 32, 4.8, '#1E293B'], [18, 49, 4.8, '#1E293B'], [46, 49, 4.8, '#1E293B']]
-      };
-      const circles = (dots[val] || dots[1])
-        .map(([cx, cy, r, fill]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`)
-        .join('');
-      return `<svg viewBox="0 0 64 64" class="w-full h-full">${circles}</svg>`;
     }
 
     function getTestMonsterInfo(grade, month) {
@@ -957,7 +906,7 @@
     }
 
     // ==========================================
-    // 6. 行動選択処理 (体力消費＆体力0で翌月進行)
+    // 6. 行動選択処理 (体力不足制限＆体力消費＆体力0で翌月進行)
     // ==========================================
     function showPopupText(text, colorClass) {
       const container = document.getElementById('popup-container');
@@ -982,9 +931,18 @@
       };
 
       const act = actions[type];
+      const msgEl = document.getElementById('stage-message');
+
+      // 体力が足りない場合は行動できない
+      if (gameState.stamina < act.staminaCost) {
+        playSound('fail');
+        showPopupText('体力が足りないよ！', 'text-rose-500');
+        msgEl.textContent = '体力が足りないよ！';
+        return;
+      }
+
       const isSuccess = Math.random() < act.rate;
       const stageAvatar = document.getElementById('stage-avatar');
-      const msgEl = document.getElementById('stage-message');
 
       gameState.stamina = Math.max(0, gameState.stamina - act.staminaCost);
 
@@ -1066,63 +1024,9 @@
     }
 
     // ==========================================
-    // 7. 定期テスト モンスターバトル処理
+    // 7. 定期テスト モンスターバトル処理（サイコロなし）
     // ==========================================
     let currentMonster = null;
-    let dicePhase = 'idle'; // 'idle' | 'rolling' | 'done'
-    let rollSessionId = 0;
-    let activeDiceInterval = null;
-    let activeDiceTimeout = null;
-    let isDiceRolling = false;
-    let hasDiceRolled = false;
-    let diceLocked = false;
-    let diceAnimFrameId = null;
-    let diceRollStartTime = 0;
-    let diceLastShuffleTime = 0;
-    let diceLastTempVal = 0;
-
-    function clearDiceTimers() {
-      if (activeDiceInterval !== null) {
-        clearInterval(activeDiceInterval);
-        activeDiceInterval = null;
-      }
-      if (activeDiceTimeout !== null) {
-        clearTimeout(activeDiceTimeout);
-        activeDiceTimeout = null;
-      }
-      if (diceAnimFrameId !== null) {
-        cancelAnimationFrame(diceAnimFrameId);
-        diceAnimFrameId = null;
-      }
-    }
-
-    function refreshDiceButtonNode(sessionId) {
-      const diceArea = document.getElementById('dice-area');
-      const oldBtn = document.getElementById('btn-roll-dice');
-      if (!diceArea || !oldBtn) return null;
-
-      const freshBtn = document.createElement('button');
-      freshBtn.type = 'button';
-      freshBtn.id = 'btn-roll-dice';
-      freshBtn.className = 'btn-pop w-24 h-24 bg-white rounded-3xl border-4 border-amber-400 shadow-[0_6px_0_#D97706] flex items-center justify-center text-slate-800 mb-2';
-      freshBtn.disabled = false;
-      freshBtn.style.pointerEvents = 'auto';
-      freshBtn.style.transform = '';
-
-      const faceDiv = document.createElement('div');
-      faceDiv.id = 'dice-face';
-      faceDiv.className = 'w-16 h-16 flex items-center justify-center';
-      faceDiv.innerHTML = getDiceSVG('?');
-      freshBtn.appendChild(faceDiv);
-
-      freshBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        rollTestDice(sessionId);
-      });
-
-      oldBtn.replaceWith(freshBtn);
-      return freshBtn;
-    }
 
     function openTestBattle() {
       openTestModal();
@@ -1142,144 +1046,33 @@
       monsterSvg.innerHTML = currentMonster.svg;
       monsterSvg.classList.remove('animate-shake');
       monsterSvg.style.animation = '';
-      document.getElementById('battle-my-study').textContent = gameState.study;
 
       resetBattleUI();
     }
 
     function resetBattleUI() {
-      rollSessionId += 1;
-      const sessionId = rollSessionId;
-      clearDiceTimers();
-
-      dicePhase = 'idle';
-      isDiceRolling = false;
-      hasDiceRolled = false;
-      diceLocked = false;
-      diceRollStartTime = 0;
-      diceLastShuffleTime = 0;
-      diceLastTempVal = 0;
-
-      const diceArea = document.getElementById('dice-area');
-      const diceHint = document.getElementById('dice-hint');
-      const winActions = document.getElementById('test-win-actions');
-      const loseActions = document.getElementById('test-lose-actions');
-
-      winActions.classList.add('hidden');
-      loseActions.classList.add('hidden');
-      diceArea.classList.remove('hidden');
-
-      const rollBtn = refreshDiceButtonNode(sessionId);
-      if (rollBtn) {
-        rollBtn.disabled = false;
-        rollBtn.style.pointerEvents = 'auto';
-      }
-
-      if (diceHint) {
-        diceHint.textContent = '👆 サイコロをタップして攻撃！';
-      }
+      document.getElementById('test-challenge-actions').classList.remove('hidden');
+      document.getElementById('test-win-actions').classList.add('hidden');
+      document.getElementById('test-lose-actions').classList.add('hidden');
 
       document.getElementById('battle-log-text').innerHTML = `
-        タップしてサイコロをふろう！<br>
-        こうげき力：あなたの学力（<span class="text-sky-300 font-black">${gameState.study}</span>）＋ サイコロの出目！
+        あなたの学力：<span id="battle-my-study" class="text-sky-300 font-black">${gameState.study}</span> でテストに挑もう！
       `;
     }
 
-    function rollTestDice(expectedSessionId = rollSessionId) {
-      if (expectedSessionId !== rollSessionId) return;
-      if (dicePhase !== 'idle' || isDiceRolling || hasDiceRolled || diceLocked) return;
+    function challengeTest() {
+      if (!currentMonster) return;
 
-      const sessionId = rollSessionId;
-      clearDiceTimers();
-
-      dicePhase = 'rolling';
-      isDiceRolling = true;
-      diceLocked = true;
-
-      const rollBtn = document.getElementById('btn-roll-dice');
-      const diceFace = document.getElementById('dice-face');
-      const diceHint = document.getElementById('dice-hint');
-
-      if (rollBtn) {
-        rollBtn.disabled = true;
-        rollBtn.style.pointerEvents = 'none';
-      }
-      if (diceHint) {
-        diceHint.textContent = '🎲 サイコロをふり中…';
-      }
-
-      // 2回目以降のiOS Safariでも確実に再生される rAF ベースの放物線＋回転＋出目シャッフル演出
-      const durationMs = 950;
-      diceRollStartTime = performance.now();
-      diceLastShuffleTime = 0;
-      diceLastTempVal = 0;
-
-      function stepDiceAnimation(now) {
-        if (sessionId !== rollSessionId || dicePhase !== 'rolling') {
-          clearDiceTimers();
-          return;
-        }
-        const elapsed = now - diceRollStartTime;
-        const progress = Math.min(1, elapsed / durationMs);
-
-        const btnEl = document.getElementById('btn-roll-dice');
-        const faceEl = document.getElementById('dice-face');
-
-        if (btnEl) {
-          const arcY = -Math.sin(progress * Math.PI) * 28;
-          const rotDeg = progress * 720;
-          const scale = 1 + Math.sin(progress * Math.PI) * 0.18;
-          btnEl.style.transform = `translateY(${arcY.toFixed(1)}px) rotate(${rotDeg.toFixed(1)}deg) scale(${scale.toFixed(2)})`;
-        }
-
-        if (now - diceLastShuffleTime >= 85) {
-          diceLastShuffleTime = now;
-          playSound('dice');
-          let nextTemp = Math.floor(Math.random() * 6) + 1;
-          if (nextTemp === diceLastTempVal) nextTemp = (nextTemp % 6) + 1;
-          diceLastTempVal = nextTemp;
-          if (faceEl) {
-            faceEl.innerHTML = getDiceSVG(nextTemp);
-          }
-        }
-
-        if (progress < 1) {
-          diceAnimFrameId = requestAnimationFrame(stepDiceAnimation);
-        } else {
-          clearDiceTimers();
-          const finalBtn = document.getElementById('btn-roll-dice');
-          if (finalBtn) finalBtn.style.transform = '';
-          finalizeDiceRoll(sessionId);
-        }
-      }
-
-      diceAnimFrameId = requestAnimationFrame(stepDiceAnimation);
-    }
-
-    function finalizeDiceRoll(sessionId) {
-      if (sessionId !== rollSessionId || dicePhase !== 'rolling') return;
-
-      const diceValue = Math.floor(Math.random() * 6) + 1;
-      const currentFace = document.getElementById('dice-face');
-      if (currentFace) {
-        currentFace.innerHTML = getDiceSVG(diceValue);
-      }
-
-      dicePhase = 'done';
-      hasDiceRolled = true;
-      isDiceRolling = false;
-
-      const totalAttack = gameState.study + diceValue;
+      const totalAttack = gameState.study;
       const isWin = totalAttack >= currentMonster.hp;
 
-      document.getElementById('dice-area').classList.add('hidden');
+      document.getElementById('test-challenge-actions').classList.add('hidden');
 
       if (isWin) {
         playSound('win');
         document.getElementById('monster-svg-container').classList.add('animate-shake');
         document.getElementById('battle-log-text').innerHTML = `
-          サイコロの出目は <span class="text-amber-300 text-lg font-black">${diceValue}</span>！<br>
-          こうげき力 <span class="text-emerald-300 text-lg font-black">${totalAttack}</span>（学力${gameState.study}＋出目${diceValue}）で撃破！<br>
+          こうげき力 <span class="text-emerald-300 text-lg font-black">${totalAttack}</span> で撃破！<br>
           <span class="text-amber-300 font-black">✨ テスト合格おめでとう！ ✨</span>
         `;
         document.getElementById('test-win-actions').classList.remove('hidden');
@@ -1287,8 +1080,7 @@
         playSound('fail');
         const diff = currentMonster.hp - totalAttack;
         document.getElementById('battle-log-text').innerHTML = `
-          サイコロの出目は <span class="text-amber-300 font-black">${diceValue}</span>（合計 <span class="text-rose-300 font-black">${totalAttack}</span>）<br>
-          合格ラインまであと <span class="text-amber-300 font-black">${diff}</span> たりない！<br>
+          こうげき力 <span class="text-rose-300 font-black">${totalAttack}</span>（合格ラインまであと <span class="text-amber-300 font-black">${diff}</span> たりない！）<br>
           不合格…お勉強ブーストで鍛え直そう！
         `;
         document.getElementById('test-lose-actions').classList.remove('hidden');
@@ -1303,18 +1095,12 @@
 
     function goBoostFromTest() {
       playSound('tap');
-      rollSessionId += 1;
-      clearDiceTimers();
-      dicePhase = 'idle';
       document.getElementById('modal-test').classList.add('hidden');
       switchTab('boost');
     }
 
     function finishTestSuccess() {
       playSound('tap');
-      rollSessionId += 1;
-      clearDiceTimers();
-      dicePhase = 'idle';
       document.getElementById('modal-test').classList.add('hidden');
       document.getElementById('monster-svg-container').classList.remove('animate-shake');
       gameState.pendingTest = false;
