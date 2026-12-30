@@ -280,7 +280,7 @@
                 </div>
                 <div class="font-black text-base text-stone-800"><ruby>自学<rt>じがく</rt></ruby></div>
                 <div class="flex items-center justify-between text-xs font-extrabold mt-0.5">
-                  <span class="text-sky-600">学力 +10</span>
+                  <span class="text-sky-600">学力 +1</span>
                   <span class="text-rose-500">体力 -10</span>
                 </div>
               </button>
@@ -293,7 +293,7 @@
                 </div>
                 <div class="font-black text-base text-stone-800"><ruby>教材<rt>きょうざい</rt></ruby></div>
                 <div class="flex items-center justify-between text-xs font-extrabold mt-0.5">
-                  <span class="text-amber-600">学力 +20</span>
+                  <span class="text-amber-600">学力 +3</span>
                   <span class="text-rose-500">体力 -20</span>
                 </div>
               </button>
@@ -306,7 +306,7 @@
                 </div>
                 <div class="font-black text-base text-stone-800"><ruby>塾<rt>じゅく</rt></ruby></div>
                 <div class="flex items-center justify-between text-xs font-extrabold mt-0.5">
-                  <span class="text-purple-600">学力 +30</span>
+                  <span class="text-purple-600">学力 +5</span>
                   <span class="text-rose-500">体力 -30</span>
                 </div>
               </button>
@@ -924,9 +924,9 @@
       }
 
       const actions = {
-        self:     { name: '自学',       rate: 0.95, studyGain: 10, staminaCost: 10, nextStretch: 0 },
-        textbook: { name: '教材',       rate: 0.90, studyGain: 20, staminaCost: 20, nextStretch: 0 },
-        cram:     { name: '塾',         rate: 0.85, studyGain: 30, staminaCost: 30, nextStretch: 0 },
+        self:     { name: '自学',       rate: 0.95, studyGain: 1,  staminaCost: 10, nextStretch: 0 },
+        textbook: { name: '教材',       rate: 0.90, studyGain: 3,  staminaCost: 20, nextStretch: 0 },
+        cram:     { name: '塾',         rate: 0.85, studyGain: 5,  staminaCost: 30, nextStretch: 0 },
         stretch:  { name: 'ストレッチ', rate: 1.00, studyGain: 0,  staminaCost: 10, nextStretch: 10 }
       };
 
