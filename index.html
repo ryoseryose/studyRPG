@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>小学生マスター！学力アップ大作戦</title>
@@ -15,15 +15,27 @@
   <!-- Tone.js (効果音用) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <style>
+    html, body {
+      touch-action: manipulation;
+      -ms-touch-action: manipulation;
+      overscroll-behavior: none;
+    }
     body {
       font-family: 'M PLUS Rounded 1c', sans-serif;
       background-color: #FFF8EB;
       color: #3B2E2A;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
+    }
+    button, [role="button"], .btn-pop, #btn-roll-dice {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     ruby rt {
@@ -502,7 +514,7 @@
       <div class="flex flex-col items-center mb-2">
         <!-- タップできるサイコロ -->
         <div id="dice-area" class="flex flex-col items-center">
-          <button type="button" onclick="rollTestDice()" id="btn-roll-dice" class="btn-pop w-24 h-24 bg-white rounded-3xl border-4 border-amber-400 shadow-[0_6px_0_#D97706] flex items-center justify-center text-slate-800 mb-2">
+          <button type="button" id="btn-roll-dice" class="btn-pop w-24 h-24 bg-white rounded-3xl border-4 border-amber-400 shadow-[0_6px_0_#D97706] flex items-center justify-center text-slate-800 mb-2">
             <div id="dice-face" class="w-16 h-16 flex items-center justify-center"></div>
           </button>
           <span id="dice-hint" class="text-xs font-extrabold text-amber-300 animate-bounce">
@@ -601,6 +613,26 @@
   </div>
 
   <script>
+    // ダブルタップ・ピンチ拡大防止（iOS Safari対策）
+    (function preventZoomGestures() {
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function (e) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      document.addEventListener('gesturestart', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('gesturechange', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+    })();
+
     // ==========================================
     // 1. グローバル状態管理 & 定数
     // ==========================================
@@ -1044,6 +1076,10 @@
     let isDiceRolling = false;
     let hasDiceRolled = false;
     let diceLocked = false;
+    let diceAnimFrameId = null;
+    let diceRollStartTime = 0;
+    let diceLastShuffleTime = 0;
+    let diceLastTempVal = 0;
 
     function clearDiceTimers() {
       if (activeDiceInterval !== null) {
@@ -1053,6 +1089,10 @@
       if (activeDiceTimeout !== null) {
         clearTimeout(activeDiceTimeout);
         activeDiceTimeout = null;
+      }
+      if (diceAnimFrameId !== null) {
+        cancelAnimationFrame(diceAnimFrameId);
+        diceAnimFrameId = null;
       }
     }
 
@@ -1067,6 +1107,7 @@
       freshBtn.className = 'btn-pop w-24 h-24 bg-white rounded-3xl border-4 border-amber-400 shadow-[0_6px_0_#D97706] flex items-center justify-center text-slate-800 mb-2';
       freshBtn.disabled = false;
       freshBtn.style.pointerEvents = 'auto';
+      freshBtn.style.transform = '';
 
       const faceDiv = document.createElement('div');
       faceDiv.id = 'dice-face';
@@ -1074,7 +1115,8 @@
       faceDiv.innerHTML = getDiceSVG('?');
       freshBtn.appendChild(faceDiv);
 
-      freshBtn.addEventListener('click', () => {
+      freshBtn.addEventListener('click', (e) => {
+        e.preventDefault();
         rollTestDice(sessionId);
       });
 
@@ -1114,6 +1156,9 @@
       isDiceRolling = false;
       hasDiceRolled = false;
       diceLocked = false;
+      diceRollStartTime = 0;
+      diceLastShuffleTime = 0;
+      diceLastTempVal = 0;
 
       const diceArea = document.getElementById('dice-area');
       const diceHint = document.getElementById('dice-hint');
@@ -1158,46 +1203,57 @@
       if (rollBtn) {
         rollBtn.disabled = true;
         rollBtn.style.pointerEvents = 'none';
-        rollBtn.classList.remove('animate-dice-throw');
-        void rollBtn.offsetWidth;
-        rollBtn.classList.add('animate-dice-throw');
-      }
-      if (diceFace) {
-        diceFace.classList.remove('animate-dice');
-        void diceFace.offsetWidth;
-        diceFace.classList.add('animate-dice');
       }
       if (diceHint) {
         diceHint.textContent = '🎲 サイコロをふり中…';
       }
 
-      let lastTemp = 0;
-      activeDiceInterval = setInterval(() => {
+      // 2回目以降のiOS Safariでも確実に再生される rAF ベースの放物線＋回転＋出目シャッフル演出
+      const durationMs = 950;
+      diceRollStartTime = performance.now();
+      diceLastShuffleTime = 0;
+      diceLastTempVal = 0;
+
+      function stepDiceAnimation(now) {
         if (sessionId !== rollSessionId || dicePhase !== 'rolling') {
           clearDiceTimers();
           return;
         }
-        playSound('dice');
-        let nextTemp = Math.floor(Math.random() * 6) + 1;
-        if (nextTemp === lastTemp) nextTemp = (nextTemp % 6) + 1;
-        lastTemp = nextTemp;
-        const currentFace = document.getElementById('dice-face');
-        if (currentFace) {
-          currentFace.innerHTML = getDiceSVG(nextTemp);
+        const elapsed = now - diceRollStartTime;
+        const progress = Math.min(1, elapsed / durationMs);
+
+        const btnEl = document.getElementById('btn-roll-dice');
+        const faceEl = document.getElementById('dice-face');
+
+        if (btnEl) {
+          const arcY = -Math.sin(progress * Math.PI) * 28;
+          const rotDeg = progress * 720;
+          const scale = 1 + Math.sin(progress * Math.PI) * 0.18;
+          btnEl.style.transform = `translateY(${arcY.toFixed(1)}px) rotate(${rotDeg.toFixed(1)}deg) scale(${scale.toFixed(2)})`;
         }
-      }, 85);
 
-      activeDiceTimeout = setTimeout(() => {
-        if (sessionId !== rollSessionId || dicePhase !== 'rolling') return;
-        clearDiceTimers();
+        if (now - diceLastShuffleTime >= 85) {
+          diceLastShuffleTime = now;
+          playSound('dice');
+          let nextTemp = Math.floor(Math.random() * 6) + 1;
+          if (nextTemp === diceLastTempVal) nextTemp = (nextTemp % 6) + 1;
+          diceLastTempVal = nextTemp;
+          if (faceEl) {
+            faceEl.innerHTML = getDiceSVG(nextTemp);
+          }
+        }
 
-        const currentBtn = document.getElementById('btn-roll-dice');
-        const currentFace = document.getElementById('dice-face');
-        if (currentFace) currentFace.classList.remove('animate-dice');
-        if (currentBtn) currentBtn.classList.remove('animate-dice-throw');
+        if (progress < 1) {
+          diceAnimFrameId = requestAnimationFrame(stepDiceAnimation);
+        } else {
+          clearDiceTimers();
+          const finalBtn = document.getElementById('btn-roll-dice');
+          if (finalBtn) finalBtn.style.transform = '';
+          finalizeDiceRoll(sessionId);
+        }
+      }
 
-        finalizeDiceRoll(sessionId);
-      }, 950);
+      diceAnimFrameId = requestAnimationFrame(stepDiceAnimation);
     }
 
     function finalizeDiceRoll(sessionId) {
