@@ -345,7 +345,7 @@
             </span>
           </div>
           <p class="text-[11px] font-bold text-indigo-800">
-            3問せいかいするごとに <span class="text-rose-500 font-black">学力 +1</span> アップ！
+            1問せいかいするごとに <span class="text-rose-500 font-black">学力 +3</span> アップ！
           </p>
         </div>
 
@@ -1233,31 +1233,20 @@
       feedbackEl.classList.remove('hidden');
 
       if (userVal === mathState.currentAnswer) {
-        if (mathState.questionCount < 3) {
-          playSound('success');
-          iconEl.textContent = '⭕';
-          textEl.textContent = 'だいせいかい！つぎの問題へ！';
-          mathState.questionCount += 1;
-          setTimeout(() => {
-            feedbackEl.classList.add('hidden');
-            generateMathQuestion();
-          }, 750);
-        } else {
-          playSound('win');
-          gameState.study += 1;
-          gameState.boostClearCount += 1;
-          saveGame();
-          updateAllUI();
+        playSound('win');
+        gameState.study += 3;
+        gameState.boostClearCount += 1;
+        saveGame();
+        updateAllUI();
 
-          iconEl.textContent = '🎉';
-          textEl.innerHTML = '3問クリア！<br><span class="text-rose-500 text-xl">学力が +1 あがった！</span>';
-          mathState.questionCount = 1;
+        iconEl.textContent = '⭕';
+        textEl.innerHTML = 'せいかい！<br><span class="text-rose-500 text-xl">学力が +3 あがった！</span>';
+        mathState.questionCount = mathState.questionCount < 3 ? mathState.questionCount + 1 : 1;
 
-          setTimeout(() => {
-            feedbackEl.classList.add('hidden');
-            generateMathQuestion();
-          }, 1300);
-        }
+        setTimeout(() => {
+          feedbackEl.classList.add('hidden');
+          generateMathQuestion();
+        }, 900);
       } else {
         playSound('fail');
         iconEl.textContent = '❌';
